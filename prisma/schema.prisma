@@ -1,0 +1,202 @@
+// ═══════════════════════════════════════════════════════════════════════════
+//  Royal Roots / NASAB — Prisma Schema
+//  Run: npx prisma migrate dev --name init
+// ═══════════════════════════════════════════════════════════════════════════
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Tenants (one per family) ─────────────────────────────────────────────
+model Tenant {
+  id           String   @id @default(cuid())
+  familyName   String
+  familyNameAr String
+  slug         String   @unique  // e.g. "al-ameen"
+  logoUrl      String?
+  primaryColor String   @default("#C9A84C")
+  anthem       String?
+  planId       String   // heritage | ancestry_pro | royal_legacy
+  planTier     Int      @default(1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  users                User[]
+  subscriptions        Subscription[]
+  moyasarTransactions  MoyasarTransaction[]
+  environmentConfig    EnvironmentConfig?
+  heritageItems        HeritageItem[]
+
+  @@map("tenants")
+}
+
+// ── Users ────────────────────────────────────────────────────────────────
+model User {
+  id             String   @id @default(cuid())
+  phone          String   @unique
+  name           String?
+  nameAr         String?
+  nationalId     String?  @unique // from Nafath
+  nafathVerified Boolean  @default(false)
+  role           Role     @default(member)
+  status         UserStatus @default(pending_approval)
+  tenantId       String
+  tenant         Tenant   @relation(fields: [tenantId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  sessions             Session[]
+  moyasarTransactions  MoyasarTransaction[]
+
+  @@map("users")
+}
+
+enum Role {
+  patriarch
+  chronicler
+  member
+}
+
+enum UserStatus {
+  pending_approval
+  active
+  suspended
+}
+
+// ── Auth Sessions ────────────────────────────────────────────────────────
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("sessions")
+}
+
+// ── Subscriptions ────────────────────────────────────────────────────────
+model Subscription {
+  id              String             @id @default(cuid())
+  tenantId        String
+  tenant          Tenant             @relation(fields: [tenantId], references: [id])
+  planId          String
+  planTier        Int
+  billingCycle    BillingCycle       @default(monthly)
+  status          SubscriptionStatus @default(active)
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  failureCount    Int                @default(0)
+  premiumLocked   Boolean            @default(false)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  transactions    MoyasarTransaction[]
+
+  @@map("subscriptions")
+}
+
+enum BillingCycle {
+  monthly
+  yearly
+}
+
+enum SubscriptionStatus {
+  trialing
+  active
+  past_due
+  canceled
+  unpaid
+}
+
+// ── Moyasar Transactions ──────────────────────────────────────────────────
+model MoyasarTransaction {
+  id              String          @id  // Moyasar payment ID
+  tenantId        String
+  tenant          Tenant          @relation(fields: [tenantId], references: [id])
+  userId          String
+  user            User            @relation(fields: [userId], references: [id])
+  subscriptionId  String?
+  subscription    Subscription?   @relation(fields: [subscriptionId], references: [id])
+  planId          String
+  amountHalalas   Int             // SAR × 100
+  currency        String          @default("SAR")
+  paymentMethod   String          // creditcard | mada | applepay
+  status          PaymentStatus   @default(initiated)
+  failureReason   String?
+  refundedAt      DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@map("moyasar_transactions")
+}
+
+enum PaymentStatus {
+  initiated
+  authorized
+  paid
+  failed
+  refunded
+  voided
+}
+
+// ── Environment Configs ───────────────────────────────────────────────────
+model EnvironmentConfig {
+  id              String      @id @default(cuid())
+  tenantId        String      @unique
+  tenant          Tenant      @relation(fields: [tenantId], references: [id])
+  environment     Environment @default(production)
+  dbSchemaName    String      // e.g. "tenant_al_ameen"
+  storageBucket   String      // e.g. "nasab-t_al_ameen_1234"
+  webhookUrl      String?
+  moyasarMode     MoyasarMode @default(live)
+  smsGateway      String      @default("unifonic")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@map("environment_configs")
+}
+
+enum Environment {
+  staging
+  production
+}
+
+enum MoyasarMode {
+  test
+  live
+}
+
+// ── Heritage Items ────────────────────────────────────────────────────────
+model HeritageItem {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  title       String
+  titleAr     String?
+  type        HeritageType
+  year        String?
+  storagePath String
+  rarity      String?
+  tags        String[] // face-recognition linked member IDs
+  aiRestored  Boolean  @default(false)
+  isLegacy    Boolean  @default(false) // part of digital will
+  createdAt   DateTime @default(now())
+
+  @@map("heritage_items")
+}
+
+enum HeritageType {
+  photo
+  document
+  audio
+  video
+  manuscript
+  map
+}
