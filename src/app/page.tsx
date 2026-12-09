@@ -100,7 +100,7 @@ export default function NasabPlatform() {
   /* ════════════════════════════════════════════════════════════════════════
      DEMO SWITCHER BAR — always visible at top for white-label showcase
   ════════════════════════════════════════════════════════════════════════ */
-  const DemoBar = () => {
+  const renderDemoBar = () => {
     if (!showDemoBar) return null;
     return (
       <div style={{
@@ -181,7 +181,7 @@ export default function NasabPlatform() {
         position: 'relative',
         overflow: 'hidden',
       }}>
-        <DemoBar />
+        {renderDemoBar()}
 
         {/* Mobile Header */}
         <MobileHeader
@@ -235,7 +235,7 @@ export default function NasabPlatform() {
       direction: 'rtl',
     }}>
       {/* Demo Bar */}
-      <DemoBar />
+      {renderDemoBar()}
 
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
         {/* Sidebar */}

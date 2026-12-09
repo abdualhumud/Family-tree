@@ -88,7 +88,7 @@ export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
                   ? 'linear-gradient(90deg, rgba(201,168,76,0.15) 0%, transparent 100%)'
                   : 'transparent',
                 borderRight: isActive ? '3px solid #C9A84C' : '3px solid transparent',
-                border: 'none',
+                borderTop: 'none', borderBottom: 'none', borderLeft: 'none',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
                 position: 'relative',

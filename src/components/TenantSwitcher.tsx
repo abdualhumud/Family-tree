@@ -107,7 +107,7 @@ export default function TenantSwitcher({ currentTenant, onSelect, onClose }: Ten
                 fontStyle: 'italic', lineHeight: 1.5,
                 borderRight: `2px solid ${p.primary}`,
               }}>
-                "{currentTenant.anthem}"
+                &ldquo;{currentTenant.anthem}&rdquo;
               </div>
             )}
           </div>
@@ -155,7 +155,7 @@ export default function TenantSwitcher({ currentTenant, onSelect, onClose }: Ten
                   padding: '12px 20px',
                   background: isActive ? `${tenant.theme.primary}15` : 'none',
                   borderRight: isActive ? `3px solid ${tenant.theme.primary}` : '3px solid transparent',
-                  border: 'none', borderTop: `1px solid ${p.border}20`, cursor: 'pointer',
+                  borderBottom: 'none', borderLeft: 'none', borderTop: `1px solid ${p.border}20`, cursor: 'pointer',
                   transition: 'all 0.2s',
                 }}
                 onMouseEnter={e => { if (!isActive) (e.currentTarget as HTMLButtonElement).style.background = p.surface; }}

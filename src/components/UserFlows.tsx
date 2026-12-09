@@ -28,6 +28,25 @@ const EVENTS_DATA = [
 ];
 
 /* ════════════════════════════════════════════════════════════════════════════ */
+/* ── Stepper renderer ── */
+const Stepper = ({ steps, current }: { steps:{id:string;label:string;icon:string}[]; current:string }) => {
+  const idx = steps.findIndex(s=>s.id===current);
+  return (
+    <div style={{ display:'flex', alignItems:'center', padding:'16px 0', marginBottom:'20px' }}>
+      {steps.map((step,i)=>(
+        <div key={step.id} style={{ flex:1, display:'flex', alignItems:'center' }}>
+          <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'4px' }}>
+            <div style={{ width:'34px', height:'34px', borderRadius:'50%', background:i<idx?'#22c55e':i===idx?'var(--nasab-gold)':'rgba(255,255,255,.08)', border:i===idx?'2px solid rgba(201,168,76,.4)':'none', display:'flex', alignItems:'center', justifyContent:'center', fontSize:i<idx?'14px':'16px', boxShadow:i===idx?'0 0 14px rgba(201,168,76,.4)':'none', transition:'all .3s', flexShrink:0 }}>{i<idx?'✓':step.icon}</div>
+            <span style={{ fontSize:'9px', color:i===idx?'var(--nasab-gold)':i<idx?'#22c55e':'var(--nasab-muted)', whiteSpace:'nowrap', textAlign:'center' }}>{step.label}</span>
+          </div>
+          {i<steps.length-1 && <div style={{ flex:1, height:'2px', margin:'0 4px 14px', background:i<idx?'#22c55e':'rgba(255,255,255,.08)', transition:'background .4s' }}/>}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+
 export default function UserFlows() {
   const [activeFlow, setActiveFlow] = useState<'onboard'|'event'|'deal'>('onboard');
 
@@ -51,24 +70,6 @@ export default function UserFlows() {
   const [rating,      setRating]        = useState(0);
   const [reviewText,  setReviewText]    = useState('');
 
-  /* ── Stepper renderer ── */
-  const Stepper = ({ steps, current }: { steps:{id:string;label:string;icon:string}[]; current:string }) => {
-    const idx = steps.findIndex(s=>s.id===current);
-    return (
-      <div style={{ display:'flex', alignItems:'center', padding:'16px 0', marginBottom:'20px' }}>
-        {steps.map((step,i)=>(
-          <div key={step.id} style={{ flex:1, display:'flex', alignItems:'center' }}>
-            <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'4px' }}>
-              <div style={{ width:'34px', height:'34px', borderRadius:'50%', background:i<idx?'#22c55e':i===idx?'var(--nasab-gold)':'rgba(255,255,255,.08)', border:i===idx?'2px solid rgba(201,168,76,.4)':'none', display:'flex', alignItems:'center', justifyContent:'center', fontSize:i<idx?'14px':'16px', boxShadow:i===idx?'0 0 14px rgba(201,168,76,.4)':'none', transition:'all .3s', flexShrink:0 }}>{i<idx?'✓':step.icon}</div>
-              <span style={{ fontSize:'9px', color:i===idx?'var(--nasab-gold)':i<idx?'#22c55e':'var(--nasab-muted)', whiteSpace:'nowrap', textAlign:'center' }}>{step.label}</span>
-            </div>
-            {i<steps.length-1 && <div style={{ flex:1, height:'2px', margin:'0 4px 14px', background:i<idx?'#22c55e':'rgba(255,255,255,.08)', transition:'background .4s' }}/>}
-          </div>
-        ))}
-      </div>
-    );
-  };
-
   const FLOW_TABS = [
     { id:'onboard', icon:'👤', label:'تأهيل عضو جديد',   sub:'WhatsApp → Nafath → الشجرة' },
     { id:'event',   icon:'🎊', label:'دورة حياة الفعالية',sub:'الإعلان → الحضور → الألبوم'  },
@@ -89,7 +90,7 @@ export default function UserFlows() {
         </div>
         <div style={{ display:'flex', gap:'4px' }}>
           {FLOW_TABS.map(t=>(
-            <button key={t.id} onClick={()=>setActiveFlow(t.id)} style={{ flex:1, padding:'12px 10px', background:'none', border:'none', cursor:'pointer', borderBottom:activeFlow===t.id?'2px solid #4CAF79':'2px solid transparent', transition:'all .2s', textAlign:'center' }}>
+            <button key={t.id} onClick={()=>setActiveFlow(t.id)} style={{ flex:1, padding:'12px 10px', background:'none', borderTop:'none', borderLeft:'none', borderRight:'none', cursor:'pointer', borderBottom:activeFlow===t.id?'2px solid #4CAF79':'2px solid transparent', transition:'all .2s', textAlign:'center' }}>
               <div style={{ fontSize:'20px', marginBottom:'3px' }}>{t.icon}</div>
               <div style={{ fontSize:'12px', fontWeight:'700', color:activeFlow===t.id?'#4CAF79':'var(--nasab-pearl)', fontFamily:'var(--font-display)' }}>{t.label}</div>
               <div style={{ fontSize:'10px', color:'var(--nasab-muted)' }}>{t.sub}</div>

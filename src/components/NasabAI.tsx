@@ -140,7 +140,7 @@ export default function NasabAI() {
         </div>
         <div style={{ display:'flex', gap:'4px' }}>
           {TABS.map(t => (
-            <button key={t.id} onClick={()=>setActiveTab(t.id)} style={{ flex:1, padding:'10px 8px', background:'none', border:'none', cursor:'pointer', borderBottom: activeTab===t.id?'2px solid var(--nasab-gold)':'2px solid transparent', transition:'all .2s' }}>
+            <button key={t.id} onClick={()=>setActiveTab(t.id)} style={{ flex:1, padding:'10px 8px', background:'none', borderTop:'none', borderLeft:'none', borderRight:'none', cursor:'pointer', borderBottom: activeTab===t.id?'2px solid var(--nasab-gold)':'2px solid transparent', transition:'all .2s' }}>
               <div style={{ fontSize:'18px', marginBottom:'2px' }}>{t.icon}</div>
               <div style={{ fontSize:'12px', fontWeight:'700', color:activeTab===t.id?'var(--nasab-gold)':'var(--nasab-pearl)', fontFamily:'var(--font-display)' }}>{t.label}</div>
               <div style={{ fontSize:'10px', color:'var(--nasab-muted)' }}>{t.sub}</div>
@@ -224,7 +224,7 @@ export default function NasabAI() {
           </div>
           <div style={{ display:'flex', flexDirection:'column', gap:'12px' }}>
             {PULSE_MEMBERS.filter(m=>pulseFilter==='all'||m.risk===pulseFilter).map(member=>(
-              <div key={member.name} style={{ background:'var(--nasab-glass)', borderRadius:'16px', padding:'16px 20px', border:`1px solid ${RC[member.risk]}20`, display:'flex', gap:'14px', alignItems:'center', borderRight:`3px solid ${RC[member.risk]}` }}>
+              <div key={member.name} style={{ background:'var(--nasab-glass)', borderRadius:'16px', padding:'16px 20px', borderTop:`1px solid ${RC[member.risk]}20`, borderBottom:`1px solid ${RC[member.risk]}20`, borderLeft:`1px solid ${RC[member.risk]}20`, display:'flex', gap:'14px', alignItems:'center', borderRight:`3px solid ${RC[member.risk]}` }}>
                 <div style={{ width:'44px', height:'44px', borderRadius:'50%', flexShrink:0, background:`${RC[member.risk]}20`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:'18px', fontWeight:'800', color:RC[member.risk], border:`2px solid ${RC[member.risk]}40` }}>{member.avatar}</div>
                 <div style={{ flex:1 }}>
                   <div style={{ fontSize:'14px', fontWeight:'700', color:'#fff', fontFamily:'var(--font-display)' }}>{member.name}</div>

@@ -240,7 +240,7 @@ export default function HeritageVault() {
                       <div key={i} style={{
                         width: '3px', borderRadius: '2px',
                         background: recording ? gold : 'rgba(201,168,76,0.25)',
-                        height: recording ? `${Math.random() * 36 + 8}px` : '6px',
+                        height: recording ? `${8 + Math.abs(Math.sin(i * 1.7)) * 36}px` : '6px',
                         transition: 'height 0.15s',
                       }} />
                     ))}
@@ -280,7 +280,7 @@ export default function HeritageVault() {
                   <div style={{ marginTop: '12px', background: 'rgba(76,175,121,0.08)', border: '1px solid rgba(76,175,121,0.2)', borderRadius: '8px', padding: '12px' }}>
                     <div style={{ fontSize: '11px', fontWeight: '700', color: '#4CAF79', marginBottom: '6px' }}>✅ جارٍ النسخ التلقائي...</div>
                     <div style={{ fontSize: '11px', color: '#E8E2D9', lineHeight: 1.6, fontFamily: 'IBM Plex Sans Arabic, sans-serif' }}>
-                      "كان جدي رحمه الله يحكي لنا عن الرحلة الطويلة من الديار القديمة..."
+                      &ldquo;كان جدي رحمه الله يحكي لنا عن الرحلة الطويلة من الديار القديمة...&rdquo;
                     </div>
                     <button className="btn-primary" style={{ marginTop: '8px', padding: '6px 16px', fontSize: '11px' }}>
                       💾 حفظ وتوثيق

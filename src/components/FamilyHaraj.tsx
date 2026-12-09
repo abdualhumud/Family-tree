@@ -9,7 +9,7 @@ import { useState, useEffect } from 'react';
 ───────────────────────────────────────────────────────────────────────────── */
 
 function useCountdown(endTime: number) {
-  const [rem, setRem] = useState(endTime - Date.now());
+  const [rem, setRem] = useState(() => endTime - Date.now());
   useEffect(() => { const t = setInterval(() => setRem(endTime - Date.now()), 1000); return () => clearInterval(t); }, [endTime]);
   const s = Math.max(0, Math.floor(rem / 1000));
   const m = Math.floor(s / 60);
@@ -151,7 +151,7 @@ export default function FamilyHaraj() {
         {/* Category Tabs */}
         <div style={{ display:'flex', gap:'8px', borderBottom:'1px solid rgba(201,168,76,.1)', paddingBottom:'0' }}>
           {CAT_TABS.map(tab=>(
-            <button key={tab.id} onClick={()=>setActiveCat(tab.id)} style={{ padding:'10px 18px', background:'none', border:'none', cursor:'pointer', borderBottom: activeCat===tab.id?'2px solid var(--nasab-gold)':'2px solid transparent', color: activeCat===tab.id?'var(--nasab-gold)':'var(--nasab-pearl)', fontSize:'13px', fontWeight:'700', fontFamily:'var(--font-display)', display:'flex', gap:'6px', alignItems:'center', whiteSpace:'nowrap', transition:'all .2s' }}>
+            <button key={tab.id} onClick={()=>setActiveCat(tab.id)} style={{ padding:'10px 18px', background:'none', borderTop:'none', borderLeft:'none', borderRight:'none', cursor:'pointer', borderBottom: activeCat===tab.id?'2px solid var(--nasab-gold)':'2px solid transparent', color: activeCat===tab.id?'var(--nasab-gold)':'var(--nasab-pearl)', fontSize:'13px', fontWeight:'700', fontFamily:'var(--font-display)', display:'flex', gap:'6px', alignItems:'center', whiteSpace:'nowrap', transition:'all .2s' }}>
               {tab.icon} {tab.label}
               <span style={{ background: activeCat===tab.id?'rgba(201,168,76,.2)':'rgba(255,255,255,.05)', color: activeCat===tab.id?'var(--nasab-gold)':'var(--nasab-muted)', borderRadius:'999px', padding:'1px 7px', fontSize:'10px' }}>{tab.count}</span>
             </button>
