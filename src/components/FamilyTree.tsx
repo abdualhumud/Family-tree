@@ -133,7 +133,7 @@ export default function FamilyTree() {
     pattern.append('polygon')
       .attr('points', '30,4 36,14 48,14 39,22 42,34 30,26 18,34 21,22 12,14 24,14')
       .attr('fill', 'none')
-      .attr('stroke', 'rgba(201,168,76,0.06)')
+      .attr('stroke', 'rgba(var(--nasab-gold-rgb), 0.06)')
       .attr('stroke-width', '0.5');
 
     svg.append('rect')
@@ -166,9 +166,17 @@ export default function FamilyTree() {
     // Center the tree
     const nodes = (root as d3.HierarchyPointNode<TreeMember>).descendants();
     const xExtent = d3.extent(nodes, d => (d as TreeNode).x) as [number, number];
-    const initX = W / 2 - (xExtent[0] + xExtent[1]) / 2;
-    const initY = 80;
-    const initTransform = d3.zoomIdentity.translate(initX, initY).scale(0.9);
+    const yExtent = d3.extent(nodes, d => (d as TreeNode).y) as [number, number];
+    const spanX = Math.max(1, xExtent[1] - xExtent[0] + 160);
+    const spanY = Math.max(1, yExtent[1] - yExtent[0] + 160);
+    // Fit the whole tree in view (never zoom in past 1, never smaller than the zoom floor)
+    const fit = Math.min(1, (W - 40) / spanX, (H - 120) / spanY);
+    // On narrow screens a full fit is unreadable: start at a legible zoom centred on the root, user pans.
+    const k = Math.max(W < 600 ? 0.5 : 0.2, fit);
+    const rootX = (nodes.find(n => n.depth === 0) as TreeNode | undefined)?.x ?? (xExtent[0] + xExtent[1]) / 2;
+    const initX = W / 2 - (W < 600 ? rootX : (xExtent[0] + xExtent[1]) / 2) * k;
+    const initY = (W < 600 ? 170 : 70) - yExtent[0] * k; // leave room for the toolbar on phones
+    const initTransform = d3.zoomIdentity.translate(initX, initY).scale(k);
     svg.call(zoom.transform, initTransform);
 
     // Draw links
@@ -185,7 +193,7 @@ export default function FamilyTree() {
       .attr('fill', 'none')
       .attr('stroke', d => {
         const filterId = filterGen !== null ? filterGen === (d.source as TreeNode).data.generation : true;
-        return filterId ? 'rgba(201,168,76,0.35)' : 'rgba(201,168,76,0.08)';
+        return filterId ? 'rgba(var(--nasab-gold-rgb), 0.35)' : 'rgba(var(--nasab-gold-rgb), 0.08)';
       })
       .attr('stroke-width', 1.5)
       .attr('stroke-dasharray', function () {
@@ -235,14 +243,13 @@ export default function FamilyTree() {
     nodeGroups.append('circle')
       .attr('r', d => RADIUS(d))
       .attr('fill', d => {
-        const isHighlighted = highlightedId === d.data.id;
         if (d.data.id === 'root') return 'rgba(139,105,20,0.9)';
         if (!d.data.isAlive) return 'rgba(50,45,40,0.8)';
         return GENDER_COLORS[d.data.gender].fill;
       })
       .attr('stroke', d => {
-        const isHighlighted = highlightedId === d.data.id;
-        if (d.data.id === 'root') return '#C9A84C';
+        if (highlightedId === d.data.id) return '#FFE08A';
+        if (d.data.id === 'root') return 'var(--nasab-gold)';
         if (!d.data.isAlive) return 'rgba(100,100,100,0.5)';
         return GENDER_COLORS[d.data.gender].stroke;
       })
@@ -263,7 +270,7 @@ export default function FamilyTree() {
     nodeGroups.append('text')
       .attr('text-anchor', 'middle')
       .attr('dominant-baseline', 'central')
-      .attr('fill', d => d.data.isAlive ? '#FAFAF8' : '#6B6460')
+      .attr('fill', d => d.data.isAlive ? '#FAFAF8' : '#9A928A')
       .attr('font-size', d => d.data.id === 'root' ? '14px' : d.data.generation <= 2 ? '12px' : '10px')
       .attr('font-weight', '700')
       .attr('font-family', 'IBM Plex Sans Arabic, sans-serif')
@@ -275,8 +282,8 @@ export default function FamilyTree() {
       .attr('y', d => RADIUS(d) + 14)
       .attr('text-anchor', 'middle')
       .attr('fill', d => {
-        if (!d.data.isAlive) return '#6B6460';
-        if (d.data.id === 'root') return '#C9A84C';
+        if (!d.data.isAlive) return '#9A928A';
+        if (d.data.id === 'root') return 'var(--nasab-gold)';
         return '#E8E2D9';
       })
       .attr('font-size', d => d.data.id === 'root' ? '11px' : '10px')
@@ -292,7 +299,7 @@ export default function FamilyTree() {
     nodeGroups.append('text')
       .attr('y', d => RADIUS(d) + 26)
       .attr('text-anchor', 'middle')
-      .attr('fill', '#6B6460')
+      .attr('fill', '#9A928A')
       .attr('font-size', '9px')
       .attr('font-family', 'IBM Plex Sans Arabic, sans-serif')
       .attr('pointer-events', 'none')
@@ -315,7 +322,7 @@ export default function FamilyTree() {
       .attr('class', 'gen')
       .attr('x', W - initX - 40)
       .attr('y', d => initY + (d - 1) * nodeH - 10)
-      .attr('fill', 'rgba(201,168,76,0.3)')
+      .attr('fill', 'rgba(var(--nasab-gold-rgb), 0.3)')
       .attr('font-size', '10px')
       .attr('font-family', 'IBM Plex Sans Arabic, sans-serif')
       .attr('text-anchor', 'start')
@@ -375,10 +382,10 @@ export default function FamilyTree() {
   };
 
   return (
-    <div style={{ display: 'flex', height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
+    <div className="resp-stack" style={{ display: 'flex', height: 'var(--page-h)', overflow: 'hidden' }}>
 
       {/* TREE CANVAS */}
-      <div ref={containerRef} style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+      <div ref={containerRef} className="tree-canvas" style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
         <svg ref={svgRef} style={{ width: '100%', height: '100%', display: 'block' }} />
 
         {/* TOOLBAR */}
@@ -404,9 +411,9 @@ export default function FamilyTree() {
               <button key={String(gen)} onClick={() => setFilterGen(gen)}
                 style={{
                   padding: '6px 12px', borderRadius: '8px', fontSize: '12px', cursor: 'pointer',
-                  background: filterGen === gen ? 'rgba(201,168,76,0.3)' : 'rgba(13,11,9,0.8)',
-                  border: filterGen === gen ? '1px solid #C9A84C' : '1px solid rgba(201,168,76,0.2)',
-                  color: filterGen === gen ? '#C9A84C' : '#E8E2D9',
+                  background: filterGen === gen ? 'rgba(var(--nasab-gold-rgb), 0.3)' : 'rgba(13,11,9,0.8)',
+                  border: filterGen === gen ? '1px solid var(--nasab-gold)' : '1px solid rgba(var(--nasab-gold-rgb), 0.2)',
+                  color: filterGen === gen ? 'var(--nasab-gold)' : '#E8E2D9',
                   transition: 'all 0.2s',
                 }}>
                 {gen === null ? 'الكل' : `ج${gen}`}
@@ -440,14 +447,14 @@ export default function FamilyTree() {
           ].map((s, i) => (
             <div key={i} style={{
               background: 'rgba(13,11,9,0.85)',
-              border: '1px solid rgba(201,168,76,0.2)',
+              border: '1px solid rgba(var(--nasab-gold-rgb), 0.2)',
               borderRadius: '10px', padding: '8px 14px',
               display: 'flex', gap: '8px', alignItems: 'center',
             }}>
               <span style={{ fontSize: '14px' }}>{s.icon}</span>
               <div>
-                <div style={{ fontSize: '14px', fontWeight: '700', color: '#C9A84C' }}>{s.value}</div>
-                <div style={{ fontSize: '10px', color: '#6B6460' }}>{s.label}</div>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--nasab-gold)' }}>{s.value}</div>
+                <div style={{ fontSize: '10px', color: '#9A928A' }}>{s.label}</div>
               </div>
             </div>
           ))}
@@ -457,28 +464,28 @@ export default function FamilyTree() {
         {storyMode && (
           <div style={{
             position: 'absolute', bottom: '70px', left: '50%', transform: 'translateX(-50%)',
-            background: 'rgba(13,11,9,0.9)', border: '1px solid rgba(201,168,76,0.3)',
+            background: 'rgba(13,11,9,0.9)', border: '1px solid rgba(var(--nasab-gold-rgb), 0.3)',
             borderRadius: '14px', padding: '16px 24px', textAlign: 'center',
             backdropFilter: 'blur(20px)', zIndex: 20, minWidth: '300px',
           }}>
-            <div style={{ fontSize: '11px', color: '#6B6460', marginBottom: '4px', letterSpacing: '0.1em' }}>وضع القصة — عائلة الأمين</div>
+            <div style={{ fontSize: '11px', color: '#9A928A', marginBottom: '4px', letterSpacing: '0.1em' }}>وضع القصة — عائلة الأمين</div>
             <div className="gold-shimmer" style={{ fontSize: '18px', fontWeight: '800', fontFamily: 'Tajawal, sans-serif', marginBottom: '4px' }}>
               {['الجيل الأول', 'الجيل الثاني', 'الجيل الثالث', 'الجيل الرابع', 'الجيل الخامس'][storyGen - 1]}
             </div>
             <div style={{ fontSize: '12px', color: '#E8E2D9' }}>
               {[
-                'إبراهيم محمد الأمين — تاجر بارز في الرياض ١٨٨٠',
+                'إبراهيم محمد الأمين — تاجر بارز في الرياض 1880',
                 'ثلاثة أبناء ينتشرون في الرياض وجدة والدمام',
                 'عائلات متميزة في الطب والأعمال والدين والهندسة',
                 'جيل الانفتاح والتقنية والقيادة والريادة',
-                'جيل الوطن والمستقبل والأحلام الكبيرة ٢٠٢٦',
+                'جيل الوطن والمستقبل والأحلام الكبيرة 2026',
               ][storyGen - 1]}
             </div>
             <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginTop: '10px' }}>
               {[1, 2, 3, 4, 5].map(g => (
                 <div key={g} style={{
                   width: g === storyGen ? '20px' : '6px', height: '6px',
-                  background: g === storyGen ? '#C9A84C' : 'rgba(201,168,76,0.3)',
+                  background: g === storyGen ? 'var(--nasab-gold)' : 'rgba(var(--nasab-gold-rgb), 0.3)',
                   borderRadius: '3px', transition: 'all 0.4s ease',
                 }} />
               ))}
@@ -487,9 +494,9 @@ export default function FamilyTree() {
         )}
 
         {/* LEGEND */}
-        <div style={{
+        <div className="tree-legend" style={{
           position: 'absolute', bottom: '16px', left: '16px',
-          background: 'rgba(13,11,9,0.85)', border: '1px solid rgba(201,168,76,0.15)',
+          background: 'rgba(13,11,9,0.85)', border: '1px solid rgba(var(--nasab-gold-rgb), 0.15)',
           borderRadius: '10px', padding: '10px 14px', zIndex: 10,
           display: 'flex', flexDirection: 'column', gap: '6px',
         }}>
@@ -497,7 +504,7 @@ export default function FamilyTree() {
             { color: 'rgba(106,176,232,0.8)', label: 'ذكر / على قيد الحياة' },
             { color: 'rgba(220,120,160,0.8)', label: 'أنثى / على قيد الحياة' },
             { color: 'rgba(100,100,100,0.6)', label: 'متوفى — رحمه الله' },
-            { color: '#C9A84C', label: 'الجد المؤسس' },
+            { color: 'var(--nasab-gold)', label: 'الجد المؤسس' },
           ].map((l, i) => (
             <div key={i} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
               <div style={{ width: '12px', height: '12px', background: l.color, borderRadius: '50%', flexShrink: 0 }} />
@@ -513,15 +520,15 @@ export default function FamilyTree() {
           width: '300px', flexShrink: 0,
           background: 'rgba(28,25,22,0.97)',
           backdropFilter: 'blur(20px)',
-          borderRight: '1px solid rgba(201,168,76,0.15)',
+          borderRight: '1px solid rgba(var(--nasab-gold-rgb), 0.15)',
           display: 'flex', flexDirection: 'column',
           overflowY: 'auto',
         }}>
           {/* Header */}
           <div style={{
             padding: '20px',
-            background: 'linear-gradient(135deg, rgba(201,168,76,0.12), rgba(201,168,76,0.03))',
-            borderBottom: '1px solid rgba(201,168,76,0.12)',
+            background: 'linear-gradient(135deg, rgba(var(--nasab-gold-rgb), 0.12), rgba(var(--nasab-gold-rgb), 0.03))',
+            borderBottom: '1px solid rgba(var(--nasab-gold-rgb), 0.12)',
             position: 'relative',
           }}>
             <button
@@ -530,7 +537,7 @@ export default function FamilyTree() {
                 position: 'absolute', top: '12px', left: '12px',
                 background: 'rgba(255,255,255,0.08)', border: 'none',
                 borderRadius: '6px', padding: '4px 8px', cursor: 'pointer',
-                color: '#6B6460', fontSize: '16px',
+                color: '#9A928A', fontSize: '16px',
               }}>✕</button>
 
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
@@ -551,7 +558,7 @@ export default function FamilyTree() {
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: '16px', fontWeight: '700', color: '#FAFAF8', fontFamily: 'Tajawal, sans-serif' }}>{selected.name}</div>
-                {selected.nameEn && <div style={{ fontSize: '11px', color: '#6B6460', marginTop: '2px' }}>{selected.nameEn}</div>}
+                {selected.nameEn && <div style={{ fontSize: '11px', color: '#9A928A', marginTop: '2px' }}>{selected.nameEn}</div>}
                 <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginTop: '8px', flexWrap: 'wrap' }}>
                   <span className={`badge ${selected.isAlive ? 'badge-green' : ''}`} style={!selected.isAlive ? { background: 'rgba(100,100,100,0.15)', color: '#888', border: '1px solid rgba(100,100,100,0.3)' } : {}}>
                     {selected.isAlive ? '● حي يُرزق' : '🕯️ رحمه الله'}
@@ -577,15 +584,15 @@ export default function FamilyTree() {
                   background: 'rgba(255,255,255,0.03)', borderRadius: '8px', padding: '10px',
                   border: '1px solid rgba(255,255,255,0.05)',
                 }}>
-                  <div style={{ fontSize: '10px', color: '#6B6460', marginBottom: '3px' }}>{item.label}</div>
+                  <div style={{ fontSize: '10px', color: '#9A928A', marginBottom: '3px' }}>{item.label}</div>
                   <div style={{ fontSize: '12px', fontWeight: '600', color: '#E8E2D9' }}>{item.value}</div>
                 </div>
               ))}
             </div>
 
             {/* Kinship */}
-            <div style={{ background: 'rgba(201,168,76,0.06)', borderRadius: '10px', padding: '12px', border: '1px solid rgba(201,168,76,0.12)' }}>
-              <div style={{ fontSize: '11px', color: '#C9A84C', marginBottom: '6px', fontWeight: '600' }}>صلة القرابة بك</div>
+            <div style={{ background: 'rgba(var(--nasab-gold-rgb), 0.06)', borderRadius: '10px', padding: '12px', border: '1px solid rgba(var(--nasab-gold-rgb), 0.12)' }}>
+              <div style={{ fontSize: '11px', color: 'var(--nasab-gold)', marginBottom: '6px', fontWeight: '600' }}>صلة القرابة بك</div>
               <div style={{ fontSize: '13px', color: '#E8E2D9' }}>
                 {selected.generation === 1 ? 'الجد الأكبر للعائلة' :
                   selected.generation === 2 ? 'جد / أو عم كبير' :
@@ -597,7 +604,7 @@ export default function FamilyTree() {
             {/* Bio */}
             {selected.bio && (
               <div>
-                <div style={{ fontSize: '12px', fontWeight: '600', color: '#C9A84C', marginBottom: '6px' }}>نبذة</div>
+                <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--nasab-gold)', marginBottom: '6px' }}>نبذة</div>
                 <div style={{ fontSize: '12px', color: '#E8E2D9', lineHeight: 1.6, fontFamily: 'IBM Plex Sans Arabic, sans-serif' }}>{selected.bio}</div>
               </div>
             )}
@@ -605,7 +612,7 @@ export default function FamilyTree() {
             {/* Achievements */}
             {selected.achievements && selected.achievements.length > 0 && (
               <div>
-                <div style={{ fontSize: '12px', fontWeight: '600', color: '#C9A84C', marginBottom: '8px' }}>🏆 الإنجازات</div>
+                <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--nasab-gold)', marginBottom: '8px' }}>🏆 الإنجازات</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {selected.achievements.map((a, i) => (
                     <div key={i} style={{
@@ -624,13 +631,13 @@ export default function FamilyTree() {
             {/* Children count */}
             {selected.children && selected.children.length > 0 && (
               <div style={{
-                background: 'rgba(201,168,76,0.05)', borderRadius: '10px', padding: '12px',
-                border: '1px solid rgba(201,168,76,0.12)', display: 'flex', gap: '10px', alignItems: 'center',
+                background: 'rgba(var(--nasab-gold-rgb), 0.05)', borderRadius: '10px', padding: '12px',
+                border: '1px solid rgba(var(--nasab-gold-rgb), 0.12)', display: 'flex', gap: '10px', alignItems: 'center',
               }}>
                 <span style={{ fontSize: '22px' }}>👨‍👩‍👧‍👦</span>
                 <div>
-                  <div style={{ fontSize: '14px', fontWeight: '700', color: '#C9A84C' }}>{selected.children.length}</div>
-                  <div style={{ fontSize: '11px', color: '#6B6460' }}>أبناء مسجلون</div>
+                  <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--nasab-gold)' }}>{selected.children.length}</div>
+                  <div style={{ fontSize: '11px', color: '#9A928A' }}>أبناء مسجلون</div>
                 </div>
               </div>
             )}

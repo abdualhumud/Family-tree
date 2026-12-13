@@ -128,6 +128,19 @@ All navigation is a single-page tab router. Active tab stored in `useState<strin
 
 ---
 
+## Platform Conventions (added Dec 2026)
+
+- **White-label theming:** `injectTenantCSS` also sets `--nasab-gold`, `--nasab-gold-rgb`, `--nasab-gold-light/-deep/-glow` from the tenant. Never hard-code `#C9A84C` / `rgba(201,168,76,x)` — use `var(--nasab-gold)` and `rgba(var(--nasab-gold-rgb), x)`. Accent colour is auto-lightened for contrast (`ensureContrast`).
+- **Tenant context:** `useTenant()` / `isTabEnabled()` in `src/lib/tenant-context.tsx`. Sidebar, MobileNav and EcosystemHub hide modules not in the tenant's `features`.
+- **Layout:** desktop is an app shell (100vh); pages size with `var(--page-h)`. On phones `.resp-stack` stacks side-by-side layouts and any inline `grid-template-columns` collapses (see end of globals.css). Mobile nav has a "المزيد" sheet so every tab is reachable.
+- **Shared UI:** `components/ui/QuickDialog.tsx` (`QuickDialog` + `useToast`, portal-based) for add/settings actions.
+- **Inline-style trap:** never put `border: 'none'` after/before `borderBottom|borderRight` in the same style object (React warns and the later one wins). Use explicit sides.
+- **Components must not be defined inside render** (lint rule `react-hooks/static-components`); hoist them or call a render function.
+- **Numerals:** Western digits everywhere (`toLocaleString('en-US')`, dates via `ar-SA-u-ca-gregory-nu-latn`).
+- Dev overlay badge covers the mobile "المزيد" button in `next dev`; test on `next build && next start`.
+
+---
+
 ## Design System (globals.css)
 
 All components use **inline styles** with these CSS variable patterns:

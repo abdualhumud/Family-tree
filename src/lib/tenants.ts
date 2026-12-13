@@ -127,7 +127,7 @@ export const tenants: Tenant[] = [
       border:         'rgba(201,168,76,0.18)',
       borderHover:    'rgba(201,168,76,0.50)',
       text:           '#FAFAF8',
-      textMuted:      '#6B6460',
+      textMuted:      '#9A928A',
       success:        '#4CAF79',
       error:          '#E74C3C',
       fontDisplay:    "'Tajawal', sans-serif",
@@ -257,6 +257,41 @@ export function injectTenantCSS(theme: TenantTheme): void {
   root.style.setProperty('--t-pattern-opacity', theme.patternOpacity);
   root.style.setProperty('--t-font-display',  theme.fontDisplay);
   root.style.setProperty('--t-font-body',     theme.fontBody);
+
+  // Re-skin the whole platform: every "gold" accent in the UI follows the family's primary colour,
+  // lightened when needed so accent text stays readable (WCAG AA 4.5:1) on the dark surface.
+  const accent = ensureContrast(theme.primary, theme.bg, 4.5);
+  const rgb = hexToRgbTuple(accent);
+  root.style.setProperty('--nasab-gold',        accent);
+  root.style.setProperty('--nasab-gold-rgb',    rgb.join(', '));
+  root.style.setProperty('--nasab-gold-light',  theme.primaryLight);
+  root.style.setProperty('--nasab-gold-deep',   theme.primaryDark);
+  root.style.setProperty('--nasab-gold-glow',   theme.primaryGlow);
+}
+
+function hexToRgbTuple(hex: string): [number, number, number] {
+  const h = hex.replace('#', '');
+  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
+}
+
+function luminance([r, g, b]: [number, number, number]): number {
+  const f = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function contrast(a: string, b: string): number {
+  const [la, lb] = [luminance(hexToRgbTuple(a)), luminance(hexToRgbTuple(b))];
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** Mix `fg` toward white in small steps until it reaches the target contrast against `bg`. */
+function ensureContrast(fg: string, bg: string, target: number): string {
+  let color = fg;
+  for (let t = 0; t <= 1 && contrast(color, bg) < target; t += 0.05) {
+    const [r, g, b] = hexToRgbTuple(fg).map(v => Math.round(v + (255 - v) * t));
+    color = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+  return color;
 }
 
 // ── TIER LABELS ──────────────────────────────────────────────────

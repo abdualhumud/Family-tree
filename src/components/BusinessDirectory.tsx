@@ -2,10 +2,15 @@
 
 import { useState } from 'react';
 import { businesses, familyStats } from '@/lib/data';
+import { QuickDialog, useToast } from '@/components/ui/QuickDialog';
+import { useTenant } from '@/lib/tenant-context';
 
 const sectors = ['الكل', 'رعاية صحية', 'تقنية مالية', 'عقارات وإنشاء', 'خدمات قانونية', 'تجارة دولية'];
 
 export default function BusinessDirectory() {
+  const tenant = useTenant();
+  const [addOpen, setAddOpen] = useState(false);
+  const { toast, toastNode } = useToast();
   const [search, setSearch] = useState('');
   const [sector, setSector] = useState('الكل');
   const [selected, setSelected] = useState<typeof businesses[0] | null>(null);
@@ -16,7 +21,7 @@ export default function BusinessDirectory() {
   );
 
   return (
-    <div style={{ display: 'flex', height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
+    <div className="resp-stack" style={{ display: 'flex', height: 'var(--page-h)', overflow: 'hidden' }}>
       <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
@@ -26,11 +31,21 @@ export default function BusinessDirectory() {
               <div className="gold-shimmer" style={{ fontSize: '22px', fontWeight: '800', fontFamily: 'Tajawal, sans-serif' }}>
                 💼 دليل الأعمال العائلية
               </div>
-              <div style={{ fontSize: '12px', color: '#6B6460', marginTop: '4px' }}>
-                اكتشف وتواصل مع مشاريع عائلة الأمين في المملكة
+              <div style={{ fontSize: '12px', color: '#9A928A', marginTop: '4px' }}>
+                اكتشف وتواصل مع مشاريع {tenant.nameAr} في المملكة
               </div>
             </div>
-            <button className="btn-primary">+ أضف مشروعك</button>
+            <button className="btn-primary" onClick={() => setAddOpen(true)}>+ أضف مشروعك</button>
+            {toastNode}
+            <QuickDialog open={addOpen} title="إضافة مشروع جديد" description="سيُراجع مجلس العائلة طلبك قبل الظهور في الدليل."
+              fields={[
+                { key: 'name', label: 'اسم المشروع', required: true },
+                { key: 'sector', label: 'القطاع', type: 'select', options: sectors.slice(1), defaultValue: sectors[1] },
+                { key: 'desc', label: 'نبذة عن المشروع', type: 'textarea' },
+                { key: 'phone', label: 'رقم التواصل' },
+              ]}
+              submitLabel="إرسال للمراجعة" onClose={() => setAddOpen(false)}
+              onSubmit={() => { setAddOpen(false); toast('تم استلام مشروعك وسيظهر بعد اعتماد مجلس العائلة'); }} />
           </div>
 
           {/* Stats */}
@@ -44,8 +59,8 @@ export default function BusinessDirectory() {
               <div key={i} className="stat-card" style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                 <span style={{ fontSize: '24px' }}>{s.icon}</span>
                 <div>
-                  <div style={{ fontSize: '20px', fontWeight: '800', color: '#C9A84C', fontFamily: 'Tajawal, sans-serif' }}>{s.value}</div>
-                  <div style={{ fontSize: '11px', color: '#6B6460' }}>{s.label}</div>
+                  <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--nasab-gold)', fontFamily: 'Tajawal, sans-serif' }}>{s.value}</div>
+                  <div style={{ fontSize: '11px', color: '#9A928A' }}>{s.label}</div>
                 </div>
               </div>
             ))}
@@ -64,9 +79,9 @@ export default function BusinessDirectory() {
               {sectors.map(s => (
                 <button key={s} onClick={() => setSector(s)} style={{
                   padding: '7px 14px', borderRadius: '999px', fontSize: '12px', cursor: 'pointer',
-                  background: sector === s ? 'rgba(201,168,76,0.2)' : 'rgba(255,255,255,0.04)',
-                  border: sector === s ? '1px solid rgba(201,168,76,0.4)' : '1px solid rgba(255,255,255,0.06)',
-                  color: sector === s ? '#C9A84C' : '#6B6460',
+                  background: sector === s ? 'rgba(var(--nasab-gold-rgb), 0.2)' : 'rgba(255,255,255,0.04)',
+                  border: sector === s ? '1px solid rgba(var(--nasab-gold-rgb), 0.4)' : '1px solid rgba(255,255,255,0.06)',
+                  color: sector === s ? 'var(--nasab-gold)' : '#9A928A',
                 }}>{s}</button>
               ))}
             </div>
@@ -80,16 +95,16 @@ export default function BusinessDirectory() {
                 <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start', marginBottom: '14px' }}>
                   <div style={{
                     width: '56px', height: '56px', flexShrink: 0,
-                    background: 'rgba(201,168,76,0.1)',
+                    background: 'rgba(var(--nasab-gold-rgb), 0.1)',
                     borderRadius: '14px',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '26px', border: '1px solid rgba(201,168,76,0.2)',
+                    fontSize: '26px', border: '1px solid rgba(var(--nasab-gold-rgb), 0.2)',
                   }}>{biz.logo}</div>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div>
                         <div style={{ fontSize: '15px', fontWeight: '700', color: '#FAFAF8', fontFamily: 'Tajawal, sans-serif' }}>{biz.name}</div>
-                        <div style={{ fontSize: '12px', color: '#6B6460', marginTop: '2px' }}>{biz.owner}</div>
+                        <div style={{ fontSize: '12px', color: '#9A928A', marginTop: '2px' }}>{biz.owner}</div>
                       </div>
                       {biz.verified && (
                         <span className="badge badge-blue" style={{ fontSize: '10px' }}>✓ موثق</span>
@@ -97,10 +112,10 @@ export default function BusinessDirectory() {
                     </div>
                     <div style={{ display: 'flex', gap: '6px', marginTop: '8px', flexWrap: 'wrap' }}>
                       <span className="badge badge-gold" style={{ fontSize: '10px' }}>{biz.sector}</span>
-                      <span style={{ fontSize: '11px', color: '#6B6460', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                      <span style={{ fontSize: '11px', color: '#9A928A', display: 'flex', alignItems: 'center', gap: '3px' }}>
                         📍 {biz.city}
                       </span>
-                      <span style={{ fontSize: '11px', color: '#6B6460', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                      <span style={{ fontSize: '11px', color: '#9A928A', display: 'flex', alignItems: 'center', gap: '3px' }}>
                         🗓️ تأسست {biz.founded}
                       </span>
                     </div>
@@ -116,9 +131,9 @@ export default function BusinessDirectory() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', gap: '12px' }}>
                     {biz.employees && (
-                      <span style={{ fontSize: '11px', color: '#6B6460' }}>👥 {biz.employees} موظف</span>
+                      <span style={{ fontSize: '11px', color: '#9A928A' }}>👥 {biz.employees} موظف</span>
                     )}
-                    <span style={{ fontSize: '11px', color: '#6B6460' }}>
+                    <span style={{ fontSize: '11px', color: '#9A928A' }}>
                       الجيل {['الأول','الثاني','الثالث','الرابع','الخامس'][biz.generation - 1]}
                     </span>
                   </div>
@@ -134,17 +149,17 @@ export default function BusinessDirectory() {
           {/* Family GDP Banner */}
           <div className="glass-card arabesque-bg" style={{ padding: '24px', textAlign: 'center' }}>
             <div style={{ position: 'relative', zIndex: 1 }}>
-              <div style={{ fontSize: '13px', color: '#6B6460', marginBottom: '8px' }}>مؤشر القوة الاقتصادية للعائلة</div>
+              <div style={{ fontSize: '13px', color: '#9A928A', marginBottom: '8px' }}>مؤشر القوة الاقتصادية للعائلة</div>
               <div className="gold-shimmer" style={{ fontSize: '36px', fontWeight: '900', fontFamily: 'Tajawal, sans-serif', marginBottom: '8px' }}>
-                +٧٠٠ مليون ريال
+                +700 مليون ريال
               </div>
-              <div style={{ fontSize: '12px', color: '#6B6460', marginBottom: '16px' }}>
+              <div style={{ fontSize: '12px', color: '#9A928A', marginBottom: '16px' }}>
                 التقدير الإجمالي لقيمة مشاريع العائلة عبر جميع القطاعات
               </div>
               <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
                 {[
                   { sector: 'الرعاية الصحية', pct: 28, color: '#4CAF79' },
-                  { sector: 'العقارات', pct: 35, color: '#C9A84C' },
+                  { sector: 'العقارات', pct: 35, color: 'var(--nasab-gold)' },
                   { sector: 'التقنية', pct: 15, color: '#6ab0e8' },
                   { sector: 'القانونية', pct: 8, color: '#E67E22' },
                   { sector: 'التجارة', pct: 14, color: '#9B8EA0' },
@@ -167,32 +182,32 @@ export default function BusinessDirectory() {
           width: '300px', flexShrink: 0,
           background: 'rgba(28,25,22,0.97)',
           backdropFilter: 'blur(20px)',
-          borderRight: '1px solid rgba(201,168,76,0.15)',
+          borderRight: '1px solid rgba(var(--nasab-gold-rgb), 0.15)',
           display: 'flex', flexDirection: 'column',
           overflowY: 'auto',
         }}>
           <div style={{
             padding: '20px',
-            background: 'linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.02))',
-            borderBottom: '1px solid rgba(201,168,76,0.12)',
+            background: 'linear-gradient(135deg, rgba(var(--nasab-gold-rgb), 0.1), rgba(var(--nasab-gold-rgb), 0.02))',
+            borderBottom: '1px solid rgba(var(--nasab-gold-rgb), 0.12)',
             position: 'relative',
           }}>
             <button onClick={() => setSelected(null)} style={{
               position: 'absolute', top: '12px', left: '12px',
               background: 'rgba(255,255,255,0.08)', border: 'none',
               borderRadius: '6px', padding: '4px 8px', cursor: 'pointer',
-              color: '#6B6460', fontSize: '16px',
+              color: '#9A928A', fontSize: '16px',
             }}>✕</button>
             <div style={{ textAlign: 'center' }}>
               <div style={{
                 width: '64px', height: '64px',
-                background: 'rgba(201,168,76,0.12)',
+                background: 'rgba(var(--nasab-gold-rgb), 0.12)',
                 borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: '30px', border: '2px solid rgba(201,168,76,0.3)',
+                fontSize: '30px', border: '2px solid rgba(var(--nasab-gold-rgb), 0.3)',
                 margin: '0 auto 12px',
               }}>{selected.logo}</div>
               <div style={{ fontSize: '16px', fontWeight: '700', color: '#FAFAF8', fontFamily: 'Tajawal, sans-serif' }}>{selected.name}</div>
-              <div style={{ fontSize: '12px', color: '#6B6460', marginTop: '4px' }}>{selected.owner}</div>
+              <div style={{ fontSize: '12px', color: '#9A928A', marginTop: '4px' }}>{selected.owner}</div>
               <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginTop: '10px' }}>
                 <span className="badge badge-gold" style={{ fontSize: '10px' }}>{selected.sector}</span>
                 {selected.verified && <span className="badge badge-blue" style={{ fontSize: '10px' }}>✓ موثق</span>}
@@ -210,7 +225,7 @@ export default function BusinessDirectory() {
               <div key={i} style={{ display: 'flex', gap: '10px', alignItems: 'center', padding: '10px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
                 <span style={{ fontSize: '16px' }}>{item.icon}</span>
                 <div>
-                  <div style={{ fontSize: '10px', color: '#6B6460' }}>{item.label}</div>
+                  <div style={{ fontSize: '10px', color: '#9A928A' }}>{item.label}</div>
                   <div style={{ fontSize: '13px', fontWeight: '600', color: '#E8E2D9' }}>{String(item.value)}</div>
                 </div>
               </div>
@@ -218,7 +233,7 @@ export default function BusinessDirectory() {
 
             <div className="gold-divider" />
             <div>
-              <div style={{ fontSize: '12px', fontWeight: '600', color: '#C9A84C', marginBottom: '8px' }}>نبذة عن المشروع</div>
+              <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--nasab-gold)', marginBottom: '8px' }}>نبذة عن المشروع</div>
               <p style={{ fontSize: '12px', color: '#E8E2D9', lineHeight: 1.6, fontFamily: 'IBM Plex Sans Arabic, sans-serif' }}>{selected.description}</p>
             </div>
             <div className="gold-divider" />

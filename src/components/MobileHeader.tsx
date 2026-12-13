@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Tenant } from '@/lib/tenants';
 import { notifications } from '@/lib/data';
 
@@ -19,6 +18,10 @@ const tabTitles: Record<string, { ar: string; icon: string }> = {
   mabarrah:  { ar: 'صندوق المبرّة',       icon: '💰' },
   heritage:  { ar: 'خزانة التراث',        icon: '📜' },
   alerts:    { ar: 'صلة الرحم',           icon: '🤲' },
+  directory: { ar: 'دليل الأعمال',         icon: '🗂️' },
+  ai:        { ar: 'نسب AI',              icon: '🤖' },
+  haraj:     { ar: 'حراج العائلة',        icon: '🏺' },
+  flows:     { ar: 'مسارات المستخدم',     icon: '🔄' },
 };
 
 export default function MobileHeader({ tenant, activeTab, onMenuOpen, onNotifOpen }: MobileHeaderProps) {

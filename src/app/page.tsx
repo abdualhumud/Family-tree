@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 /* ── Desktop Components ─── */
 import Sidebar from '@/components/Sidebar';
@@ -26,6 +26,7 @@ import FamilyHaraj from '@/components/FamilyHaraj';
 import UserFlows from '@/components/UserFlows';
 
 /* ── Tenant System ──────── */
+import { TenantContext, isTabEnabled } from '@/lib/tenant-context';
 import { getTenant, injectTenantCSS, tenants as TENANTS, type Tenant } from '@/lib/tenants';
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -48,12 +49,20 @@ const PAGE_TITLES: Record<string, string> = {
 /* ─────────────────────────────────────────────────────────────────────────────
    MAIN SHELL
 ───────────────────────────────────────────────────────────────────────────── */
-export default function NasabPlatform() {
-  const [activeTab,       setActiveTab]       = useState('home');
-  const [currentTenant,   setCurrentTenant]   = useState<Tenant>(() => getTenant('al-ameen'));
+function NasabShell({ currentTenant, setCurrentTenant }: { currentTenant: Tenant; setCurrentTenant: (t: Tenant) => void }) {
+  const [activeTab,       setActiveTabRaw]    = useState('home');
   const [drawerOpen,      setDrawerOpen]       = useState(false);
   const [isMobile,        setIsMobile]         = useState(false);
   const [showDemoBar,     setShowDemoBar]       = useState(true);
+
+  const mainScrollRef = useRef<HTMLDivElement>(null);
+
+  /* ── Navigate: switch tab and always start at the top of the new page ── */
+  const setActiveTab = useCallback((tab: string) => {
+    setActiveTabRaw(tab);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+    mainScrollRef.current?.scrollTo({ top: 0 });
+  }, []);
 
   /* ── Detect viewport ── */
   useEffect(() => {
@@ -66,16 +75,21 @@ export default function NasabPlatform() {
   /* ── Inject tenant CSS on change ── */
   useEffect(() => {
     injectTenantCSS(currentTenant.theme);
-    // Also update document title
-    document.title = `${currentTenant.nameAr} · NASAB`;
   }, [currentTenant]);
+
+  /* ── Document title follows page + family ── */
+  useEffect(() => {
+    document.title = `${PAGE_TITLES[activeTab] ?? ''} · ${currentTenant.nameAr} · نسب`;
+  }, [activeTab, currentTenant]);
 
   /* ── Switch tenant ── */
   const handleTenantSwitch = useCallback((tenantId: string) => {
     const tenant = getTenant(tenantId);
     setCurrentTenant(tenant);
+    // a page this family's plan does not include falls back to the dashboard
+    setActiveTabRaw(prev => (isTabEnabled(tenant, prev) ? prev : 'home'));
     setDrawerOpen(false);
-  }, []);
+  }, [setCurrentTenant]);
 
   const p = currentTenant.theme;
 
@@ -107,20 +121,23 @@ export default function NasabPlatform() {
         background: 'rgba(0,0,0,0.85)',
         backdropFilter: 'blur(12px)',
         borderBottom: '1px solid rgba(255,255,255,0.06)',
-        padding: '8px 20px',
+        padding: isMobile ? '6px 12px' : '8px 20px',
         display: 'flex',
         alignItems: 'center',
         gap: '12px',
         zIndex: 1000,
         position: 'relative',
-        flexWrap: 'wrap',
+        flexWrap: isMobile ? 'nowrap' : 'wrap',
+        overflowX: isMobile ? 'auto' : 'visible',
+        height: isMobile ? '44px' : undefined,
+        flexShrink: 0,
       }}>
         <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
           🏷 WHITE-LABEL DEMO
         </span>
 
         {/* Tenant switcher chips */}
-        <div style={{ display: 'flex', gap: '6px', flex: 1, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '6px', flex: 1, flexWrap: isMobile ? 'nowrap' : 'wrap' }}>
           {TENANTS.map(tenant => (
             <button
               key={tenant.id}
@@ -147,7 +164,7 @@ export default function NasabPlatform() {
         </div>
 
         {/* Current tenant badge */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginRight: 'auto' }}>
+        <div style={{ display: isMobile ? 'none' : 'flex', alignItems: 'center', gap: '6px', marginRight: 'auto' }}>
           <div style={{
             width: '8px', height: '8px', borderRadius: '50%',
             background: p.primary, boxShadow: `0 0 6px ${p.primary}80`,
@@ -179,7 +196,7 @@ export default function NasabPlatform() {
         direction: 'rtl',
         fontFamily: p.fontBody,
         position: 'relative',
-        overflow: 'hidden',
+        overflowX: 'clip',
       }}>
         {renderDemoBar()}
 
@@ -188,7 +205,7 @@ export default function NasabPlatform() {
           tenant={currentTenant}
           activeTab={activeTab}
           onMenuOpen={() => setDrawerOpen(true)}
-          onNotifOpen={() => {}}
+          onNotifOpen={() => setActiveTab('alerts')}
         />
 
         {/* Tenant Switcher Drawer */}
@@ -202,11 +219,8 @@ export default function NasabPlatform() {
 
         {/* Scrollable Content */}
         <div style={{
-          paddingTop: '60px',
           paddingBottom: '80px',
-          minHeight: '100vh',
-          overflowY: 'auto',
-          WebkitOverflowScrolling: 'touch',
+          minHeight: 'calc(100vh - 104px)',
         }}>
           {renderPage()}
         </div>
@@ -229,10 +243,13 @@ export default function NasabPlatform() {
     <div style={{
       display: 'flex',
       flexDirection: 'column',
-      minHeight: '100vh',
+      height: '100vh',
+      overflow: 'hidden',
       background: p.bg,
       fontFamily: p.fontBody,
       direction: 'rtl',
+      // pages size themselves to the space left under demo bar (43) + top bar (64) + tenant strip (41)
+      ['--page-h' as string]: `calc(100vh - ${showDemoBar ? 43 : 0}px - 105px)`,
     }}>
       {/* Demo Bar */}
       {renderDemoBar()}
@@ -242,7 +259,7 @@ export default function NasabPlatform() {
         <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
 
         {/* Main Content Area */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+        <div ref={mainScrollRef} style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflowY: 'auto', overflowX: 'hidden' }}>
           {/* Top Bar */}
           <TopBar activeTab={activeTab} onTabChange={setActiveTab} />
 
@@ -300,11 +317,20 @@ export default function NasabPlatform() {
           </div>
 
           {/* Page Content */}
-          <main style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
+          <main style={{ flex: 1, position: 'relative' }}>
             {renderPage()}
           </main>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function NasabPlatform() {
+  const [tenant, setTenant] = useState<Tenant>(() => getTenant('al-ameen'));
+  return (
+    <TenantContext.Provider value={tenant}>
+      <NasabShell currentTenant={tenant} setCurrentTenant={setTenant} />
+    </TenantContext.Provider>
   );
 }

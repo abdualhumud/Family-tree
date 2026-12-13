@@ -170,7 +170,7 @@ export default function TenantSwitcher({ currentTenant, onSelect, onClose }: Ten
                 <div style={{ flex: 1, textAlign: 'right' }}>
                   <div style={{ fontSize: '13px', fontWeight: '700', color: isActive ? tenant.theme.primary : p.text, fontFamily: p.fontDisplay }}>{tenant.nameAr}</div>
                   <div style={{ fontSize: '10px', color: p.textMuted, marginTop: '1px' }}>
-                    {tenant.totalMembers.toLocaleString('ar-SA')} فرد • {tenant.region}
+                    {tenant.totalMembers.toLocaleString('en-US')} فرد • {tenant.region}
                   </div>
                 </div>
                 <span style={{
@@ -186,7 +186,7 @@ export default function TenantSwitcher({ currentTenant, onSelect, onClose }: Ten
         {/* Footer */}
         <div style={{ padding: '16px 20px', borderTop: `1px solid ${p.border}` }}>
           <div style={{ fontSize: '10px', color: p.textMuted, textAlign: 'center', lineHeight: 1.6 }}>
-            منصة نسب © ٢٠٢٦ • جميع الحقوق محفوظة<br />
+            منصة نسب © 2026 • جميع الحقوق محفوظة<br />
             <span style={{ color: p.primary }}>support@nasab.sa</span>
           </div>
         </div>

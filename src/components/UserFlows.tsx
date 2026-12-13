@@ -36,7 +36,7 @@ const Stepper = ({ steps, current }: { steps:{id:string;label:string;icon:string
       {steps.map((step,i)=>(
         <div key={step.id} style={{ flex:1, display:'flex', alignItems:'center' }}>
           <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'4px' }}>
-            <div style={{ width:'34px', height:'34px', borderRadius:'50%', background:i<idx?'#22c55e':i===idx?'var(--nasab-gold)':'rgba(255,255,255,.08)', border:i===idx?'2px solid rgba(201,168,76,.4)':'none', display:'flex', alignItems:'center', justifyContent:'center', fontSize:i<idx?'14px':'16px', boxShadow:i===idx?'0 0 14px rgba(201,168,76,.4)':'none', transition:'all .3s', flexShrink:0 }}>{i<idx?'✓':step.icon}</div>
+            <div style={{ width:'34px', height:'34px', borderRadius:'50%', background:i<idx?'#22c55e':i===idx?'var(--nasab-gold)':'rgba(255,255,255,.08)', border:i===idx?'2px solid rgba(var(--nasab-gold-rgb), .4)':'none', display:'flex', alignItems:'center', justifyContent:'center', fontSize:i<idx?'14px':'16px', boxShadow:i===idx?'0 0 14px rgba(var(--nasab-gold-rgb), .4)':'none', transition:'all .3s', flexShrink:0 }}>{i<idx?'✓':step.icon}</div>
             <span style={{ fontSize:'9px', color:i===idx?'var(--nasab-gold)':i<idx?'#22c55e':'var(--nasab-muted)', whiteSpace:'nowrap', textAlign:'center' }}>{step.label}</span>
           </div>
           {i<steps.length-1 && <div style={{ flex:1, height:'2px', margin:'0 4px 14px', background:i<idx?'#22c55e':'rgba(255,255,255,.08)', transition:'background .4s' }}/>}
@@ -56,6 +56,7 @@ export default function UserFlows() {
   const [otp,         setOtp]           = useState('');
   const [fullName,    setFullName]       = useState('');
   const [nafathDone,  setNafathDone]     = useState(false);
+  const [verifyError, setVerifyError]    = useState('');
 
   /* Event states */
   const [eventStep,   setEventStep]     = useState<EventStep>('announce');
@@ -80,7 +81,7 @@ export default function UserFlows() {
     <div style={{ minHeight:'100vh', background:'var(--nasab-night)', fontFamily:'var(--font-body)' }}>
 
       {/* Header */}
-      <div style={{ padding:'24px 28px 0', borderBottom:'1px solid rgba(201,168,76,.1)' }}>
+      <div style={{ padding:'24px 28px 0', borderBottom:'1px solid rgba(var(--nasab-gold-rgb), .1)' }}>
         <div style={{ display:'flex', alignItems:'center', gap:'16px', marginBottom:'20px' }}>
           <div style={{ width:'52px', height:'52px', borderRadius:'14px', background:'linear-gradient(135deg,#1a3a2a,#4CAF79)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'26px', boxShadow:'0 0 20px rgba(76,175,121,.3)', flexShrink:0 }}>🗺️</div>
           <div>
@@ -158,21 +159,22 @@ export default function UserFlows() {
                   <div style={{ display:'flex', flexDirection:'column', gap:'10px', marginBottom:'16px' }}>
                     <div>
                       <label style={{ fontSize:'11px', color:'var(--nasab-muted)', display:'block', marginBottom:'6px' }}>رقم الجوال</label>
-                      <input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="05xxxxxxxx" className="nasab-input" style={{ width:'100%', direction:'ltr' }} />
+                      <input value={phone} onChange={e=>{ setPhone(e.target.value.replace(/\D/g,'').slice(0,10)); setVerifyError(''); }} inputMode="numeric" placeholder="05xxxxxxxx" className="nasab-input" style={{ width:'100%', direction:'ltr' }} />
                     </div>
                     {nafathDone && (
                       <div>
                         <label style={{ fontSize:'11px', color:'var(--nasab-muted)', display:'block', marginBottom:'6px' }}>رمز التحقق OTP</label>
-                        <input value={otp} onChange={e=>setOtp(e.target.value)} placeholder="6 أرقام" className="nasab-input" style={{ width:'100%', letterSpacing:'8px', direction:'ltr', fontSize:'18px', textAlign:'center' }} maxLength={6} />
+                        <input value={otp} onChange={e=>{ setOtp(e.target.value.replace(/\D/g,'').slice(0,6)); setVerifyError(''); }} inputMode="numeric" placeholder="6 أرقام" className="nasab-input" style={{ width:'100%', letterSpacing:'8px', direction:'ltr', fontSize:'18px', textAlign:'center' }} maxLength={6} />
                       </div>
                     )}
                   </div>
+                  {verifyError && <div role="alert" style={{ fontSize:'12px', color:'#E57373', marginBottom:'10px' }}>{verifyError}</div>}
                   {!nafathDone ? (
-                    <button onClick={()=>{ if(phone) setNafathDone(true); }} className="btn-primary" style={{ width:'100%', padding:'12px' }}>
+                    <button onClick={()=>{ if(/^05\d{8}$/.test(phone)) { setNafathDone(true); setVerifyError(''); } else setVerifyError('أدخل رقم جوال سعودي صحيح يبدأ بـ 05 (10 أرقام)'); }} className="btn-primary" style={{ width:'100%', padding:'12px' }}>
                       🔐 التحقق عبر نفاذ
                     </button>
                   ) : (
-                    <button onClick={()=>{ if(otp.length===6) setOnboardStep('profile'); }} className="btn-primary" style={{ width:'100%', padding:'12px' }}>
+                    <button onClick={()=>{ if(otp.length===6) { setOnboardStep('profile'); setVerifyError(''); } else setVerifyError('رمز التحقق مكوّن من 6 أرقام'); }} className="btn-primary" style={{ width:'100%', padding:'12px' }}>
                       ✅ تأكيد الرمز
                     </button>
                   )}
@@ -214,7 +216,7 @@ export default function UserFlows() {
                   <h2 style={{ color:'#fff', fontFamily:'var(--font-display)', fontSize:'20px', fontWeight:'800', marginBottom:'8px' }}>التموضع في شجرة العائلة</h2>
                   <p style={{ color:'var(--nasab-pearl)', fontSize:'13px', marginBottom:'20px', lineHeight:1.6 }}>نسب AI حلّل بياناتك ووضعك في الجيل الخامس، فرع آل راشد. راجع وأكمل.</p>
                   {/* Mini tree preview */}
-                  <div style={{ background:'rgba(201,168,76,.06)', borderRadius:'16px', padding:'20px', marginBottom:'20px', border:'1px solid rgba(201,168,76,.15)' }}>
+                  <div style={{ background:'rgba(var(--nasab-gold-rgb), .06)', borderRadius:'16px', padding:'20px', marginBottom:'20px', border:'1px solid rgba(var(--nasab-gold-rgb), .15)' }}>
                     <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'10px' }}>
                       {[
                         { n:'ناصر بن عبدالله', g:'الجيل الأول — الجد الأكبر', dim:false },
@@ -224,8 +226,8 @@ export default function UserFlows() {
                         { n:'محمد بن أحمد ✨', g:'الجيل الخامس — أنت',        dim:false },
                       ].map((node,i)=>(
                         <div key={i} style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'4px', width:'100%' }}>
-                          {i>0 && <div style={{ width:'2px', height:'12px', background:'rgba(201,168,76,.3)' }}/>}
-                          <div style={{ padding:'8px 20px', background:i===4?'rgba(201,168,76,.2)':'rgba(255,255,255,.04)', border:`1px solid ${i===4?'rgba(201,168,76,.5)':'rgba(255,255,255,.08)'}`, borderRadius:'10px', textAlign:'center' }}>
+                          {i>0 && <div style={{ width:'2px', height:'12px', background:'rgba(var(--nasab-gold-rgb), .3)' }}/>}
+                          <div style={{ padding:'8px 20px', background:i===4?'rgba(var(--nasab-gold-rgb), .2)':'rgba(255,255,255,.04)', border:`1px solid ${i===4?'rgba(var(--nasab-gold-rgb), .5)':'rgba(255,255,255,.08)'}`, borderRadius:'10px', textAlign:'center' }}>
                             <div style={{ fontSize:'12px', fontWeight:'700', color:i===4?'var(--nasab-gold)':'#fff' }}>{node.n}</div>
                             <div style={{ fontSize:'10px', color:'var(--nasab-muted)' }}>{node.g}</div>
                           </div>
@@ -294,7 +296,7 @@ export default function UserFlows() {
               <h3 style={{ color:'var(--nasab-pearl)', fontSize:'12px', fontWeight:'700', marginBottom:'12px' }}>الفعاليات القادمة</h3>
               <div style={{ display:'flex', flexDirection:'column', gap:'10px', marginBottom:'16px' }}>
                 {EVENTS_DATA.map(ev=>(
-                  <button key={ev.id} onClick={()=>{ setSelEvent(ev); setEventStep('announce'); setRsvpDone(false); }} style={{ background: selEvent.id===ev.id?'rgba(201,168,76,.12)':'rgba(255,255,255,.04)', border:`1px solid ${selEvent.id===ev.id?'rgba(201,168,76,.3)':'rgba(255,255,255,.08)'}`, borderRadius:'14px', padding:'14px', cursor:'pointer', textAlign:'right' }}>
+                  <button key={ev.id} onClick={()=>{ setSelEvent(ev); setEventStep('announce'); setRsvpDone(false); }} style={{ background: selEvent.id===ev.id?'rgba(var(--nasab-gold-rgb), .12)':'rgba(255,255,255,.04)', border:`1px solid ${selEvent.id===ev.id?'rgba(var(--nasab-gold-rgb), .3)':'rgba(255,255,255,.08)'}`, borderRadius:'14px', padding:'14px', cursor:'pointer', textAlign:'right' }}>
                     <div style={{ fontSize:'24px', marginBottom:'6px' }}>{ev.emoji}</div>
                     <div style={{ fontSize:'13px', fontWeight:'700', color:'#fff', fontFamily:'var(--font-display)', marginBottom:'2px' }}>{ev.title}</div>
                     <div style={{ fontSize:'11px', color:'var(--nasab-pearl)' }}>{ev.date}</div>
@@ -305,7 +307,7 @@ export default function UserFlows() {
               {/* Tab selector */}
               <div style={{ display:'flex', flexDirection:'column', gap:'4px' }}>
                 {([['announce','📢','الإعلان'],['rsvp','✅','الحضور'],['live','📍','مباشر'],['album','📸','الألبوم']] as [EventStep,string,string][]).map(([s,i,l])=>(
-                  <button key={s} onClick={()=>setEventStep(s)} style={{ padding:'10px 14px', background:eventStep===s?'rgba(201,168,76,.1)':'none', border:`1px solid ${eventStep===s?'rgba(201,168,76,.25)':'rgba(255,255,255,.06)'}`, borderRadius:'10px', cursor:'pointer', display:'flex', gap:'10px', alignItems:'center', color:eventStep===s?'var(--nasab-gold)':'var(--nasab-pearl)', fontFamily:'var(--font-body)', fontSize:'13px', fontWeight:eventStep===s?'700':'400' }}>
+                  <button key={s} onClick={()=>setEventStep(s)} style={{ padding:'10px 14px', background:eventStep===s?'rgba(var(--nasab-gold-rgb), .1)':'none', border:`1px solid ${eventStep===s?'rgba(var(--nasab-gold-rgb), .25)':'rgba(255,255,255,.06)'}`, borderRadius:'10px', cursor:'pointer', display:'flex', gap:'10px', alignItems:'center', color:eventStep===s?'var(--nasab-gold)':'var(--nasab-pearl)', fontFamily:'var(--font-body)', fontSize:'13px', fontWeight:eventStep===s?'700':'400' }}>
                     <span style={{ fontSize:'18px' }}>{i}</span>{l}
                   </button>
                 ))}
@@ -313,7 +315,7 @@ export default function UserFlows() {
             </div>
 
             {/* Step Content */}
-            <div style={{ background:'var(--nasab-glass)', borderRadius:'20px', border:'1px solid rgba(201,168,76,.15)', padding:'24px' }}>
+            <div style={{ background:'var(--nasab-glass)', borderRadius:'20px', border:'1px solid rgba(var(--nasab-gold-rgb), .15)', padding:'24px' }}>
               <Stepper current={eventStep} steps={[{id:'announce',icon:'📢',label:'الإعلان'},{id:'rsvp',icon:'✅',label:'الحضور'},{id:'live',icon:'📍',label:'مباشر'},{id:'album',icon:'📸',label:'الألبوم'}]} />
 
               {/* ANNOUNCE */}
@@ -326,13 +328,13 @@ export default function UserFlows() {
                       <div style={{ fontSize:'13px', color:'var(--nasab-pearl)' }}>📅 {selEvent.date} · 📍 {selEvent.location}</div>
                       <div style={{ display:'flex', gap:'8px', marginTop:'10px' }}>
                         <span style={{ background:'rgba(34,197,94,.12)', color:'#22c55e', border:'1px solid rgba(34,197,94,.2)', borderRadius:'999px', padding:'3px 10px', fontSize:'11px', fontWeight:'700' }}>✅ {selEvent.rsvp} حجز</span>
-                        <span style={{ background:'rgba(201,168,76,.12)', color:'var(--nasab-gold)', border:'1px solid rgba(201,168,76,.2)', borderRadius:'999px', padding:'3px 10px', fontSize:'11px', fontWeight:'700' }}>🪑 {selEvent.capacity} مقعد</span>
+                        <span style={{ background:'rgba(var(--nasab-gold-rgb), .12)', color:'var(--nasab-gold)', border:'1px solid rgba(var(--nasab-gold-rgb), .2)', borderRadius:'999px', padding:'3px 10px', fontSize:'11px', fontWeight:'700' }}>🪑 {selEvent.capacity} مقعد</span>
                       </div>
                     </div>
                   </div>
                   {/* Progress bar */}
                   <div style={{ background:'rgba(255,255,255,.06)', borderRadius:'999px', height:'8px', marginBottom:'8px', overflow:'hidden' }}>
-                    <div style={{ width:`${Math.round(selEvent.rsvp/selEvent.capacity*100)}%`, height:'100%', background:'linear-gradient(90deg,#C9A84C,#F0D060)', borderRadius:'999px' }}/>
+                    <div style={{ width:`${Math.round(selEvent.rsvp/selEvent.capacity*100)}%`, height:'100%', background:'linear-gradient(90deg,var(--nasab-gold),#F0D060)', borderRadius:'999px' }}/>
                   </div>
                   <div style={{ fontSize:'11px', color:'var(--nasab-muted)', marginBottom:'20px' }}>{Math.round(selEvent.rsvp/selEvent.capacity*100)}% من الطاقة الاستيعابية</div>
                   <div style={{ display:'flex', gap:'10px' }}>
@@ -405,7 +407,7 @@ export default function UserFlows() {
                       <div style={{ fontSize:'11px', color:'var(--nasab-muted)', marginTop:'2px' }}>{selEvent.location}</div>
                     </div>
                     <div style={{ position:'absolute', top:'10px', left:'10px', display:'flex', gap:'6px' }}>
-                      {['خ','م','ن','ع'].map(a=><div key={a} style={{ width:'28px', height:'28px', borderRadius:'50%', background:'rgba(201,168,76,.8)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'11px', fontWeight:'800', color:'#000', border:'2px solid white' }}>{a}</div>)}
+                      {['خ','م','ن','ع'].map(a=><div key={a} style={{ width:'28px', height:'28px', borderRadius:'50%', background:'rgba(var(--nasab-gold-rgb), .8)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'11px', fontWeight:'800', color:'#000', border:'2px solid white' }}>{a}</div>)}
                     </div>
                   </div>
                   {/* Stats */}
@@ -432,7 +434,7 @@ export default function UserFlows() {
                       <div key={i} style={{ aspectRatio:'1', background:`linear-gradient(135deg,rgba(201,168,76,${.05+i*.01}),rgba(0,0,0,.5))`, borderRadius:'10px', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'28px', cursor:'pointer', border:'1px solid rgba(255,255,255,.06)' }}>{e}</div>
                     ))}
                   </div>
-                  <div style={{ background:'rgba(201,168,76,.06)', borderRadius:'12px', padding:'14px', border:'1px solid rgba(201,168,76,.15)', marginBottom:'16px' }}>
+                  <div style={{ background:'rgba(var(--nasab-gold-rgb), .06)', borderRadius:'12px', padding:'14px', border:'1px solid rgba(var(--nasab-gold-rgb), .15)', marginBottom:'16px' }}>
                     <div style={{ fontSize:'12px', fontWeight:'700', color:'var(--nasab-gold)', marginBottom:'6px' }}>🤖 نسب AI رتّب الألبوم:</div>
                     {['تعرّف على 89 وجهاً من شجرة العائلة','أنشأ فولدرات: عائلة، أزواج، أطفال، مأكل','جودة HD لكل الصور','آلية المشاركة في 3 نقرات'].map(t=>(
                       <div key={t} style={{ display:'flex', gap:'6px', alignItems:'center', marginBottom:'3px' }}>
@@ -464,7 +466,7 @@ export default function UserFlows() {
               {id:'done',   icon:'🎉', label:'مكتمل'},
             ]} />
 
-            <div style={{ background:'var(--nasab-glass)', borderRadius:'20px', border:'1px solid rgba(201,168,76,.15)', padding:'24px' }}>
+            <div style={{ background:'var(--nasab-glass)', borderRadius:'20px', border:'1px solid rgba(var(--nasab-gold-rgb), .15)', padding:'24px' }}>
 
               {/* BROWSE */}
               {dealStep==='browse' && (
@@ -475,14 +477,14 @@ export default function UserFlows() {
                   <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
                     {FAMILY_SERVICES.map(svc=>(
                       <div key={svc.id} style={{ display:'flex', gap:'14px', alignItems:'center', background:'rgba(255,255,255,.04)', borderRadius:'14px', padding:'14px 16px', border:'1px solid rgba(255,255,255,.07)', cursor:'pointer', transition:'all .2s' }} onClick={()=>{ setSelService(svc); setDealStep('quote'); }}>
-                        <div style={{ width:'44px', height:'44px', borderRadius:'50%', background:'linear-gradient(135deg,rgba(201,168,76,.3),rgba(201,168,76,.1))', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'20px', fontWeight:'800', color:'var(--nasab-gold)', flexShrink:0 }}>{svc.avatar}</div>
+                        <div style={{ width:'44px', height:'44px', borderRadius:'50%', background:'linear-gradient(135deg,rgba(var(--nasab-gold-rgb), .3),rgba(var(--nasab-gold-rgb), .1))', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'20px', fontWeight:'800', color:'var(--nasab-gold)', flexShrink:0 }}>{svc.avatar}</div>
                         <div style={{ flex:1 }}>
                           <div style={{ fontSize:'14px', fontWeight:'700', color:'#fff', fontFamily:'var(--font-display)' }}>{svc.name}</div>
                           <div style={{ fontSize:'11px', color:'var(--nasab-pearl)' }}>{svc.role}</div>
                           <div style={{ fontSize:'11px', color:'var(--nasab-muted)', marginTop:'2px' }}>⭐ {svc.rating} · {svc.jobs} مشروع مكتمل</div>
                         </div>
                         <div style={{ textAlign:'center' }}>
-                          <span style={{ background:'rgba(201,168,76,.12)', color:'var(--nasab-gold)', border:'1px solid rgba(201,168,76,.2)', borderRadius:'999px', padding:'2px 8px', fontSize:'9px', fontWeight:'800', display:'block', marginBottom:'4px' }}>{svc.badge}</span>
+                          <span style={{ background:'rgba(var(--nasab-gold-rgb), .12)', color:'var(--nasab-gold)', border:'1px solid rgba(var(--nasab-gold-rgb), .2)', borderRadius:'999px', padding:'2px 8px', fontSize:'9px', fontWeight:'800', display:'block', marginBottom:'4px' }}>{svc.badge}</span>
                           <span style={{ fontSize:'12px', color:'#fff', fontWeight:'700' }}>{svc.price}</span>
                         </div>
                       </div>
@@ -494,8 +496,8 @@ export default function UserFlows() {
               {/* QUOTE */}
               {dealStep==='quote' && selService && (
                 <div>
-                  <div style={{ display:'flex', gap:'12px', alignItems:'center', background:'rgba(201,168,76,.06)', borderRadius:'12px', padding:'12px 14px', marginBottom:'20px' }}>
-                    <div style={{ width:'40px', height:'40px', borderRadius:'50%', background:'linear-gradient(135deg,rgba(201,168,76,.3),rgba(201,168,76,.1))', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'18px', fontWeight:'800', color:'var(--nasab-gold)' }}>{selService.avatar}</div>
+                  <div style={{ display:'flex', gap:'12px', alignItems:'center', background:'rgba(var(--nasab-gold-rgb), .06)', borderRadius:'12px', padding:'12px 14px', marginBottom:'20px' }}>
+                    <div style={{ width:'40px', height:'40px', borderRadius:'50%', background:'linear-gradient(135deg,rgba(var(--nasab-gold-rgb), .3),rgba(var(--nasab-gold-rgb), .1))', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'18px', fontWeight:'800', color:'var(--nasab-gold)' }}>{selService.avatar}</div>
                     <div>
                       <div style={{ fontSize:'13px', fontWeight:'700', color:'#fff' }}>{selService.name}</div>
                       <div style={{ fontSize:'11px', color:'var(--nasab-pearl)' }}>{selService.role}</div>
@@ -545,7 +547,7 @@ export default function UserFlows() {
                       <span style={{ fontSize:'16px', fontWeight:'900', color:'var(--nasab-gold)' }}>11,250 ر.س</span>
                     </div>
                   </div>
-                  <div style={{ background:'rgba(201,168,76,.06)', borderRadius:'12px', padding:'14px', marginBottom:'16px', border:'1px solid rgba(201,168,76,.15)' }}>
+                  <div style={{ background:'rgba(var(--nasab-gold-rgb), .06)', borderRadius:'12px', padding:'14px', marginBottom:'16px', border:'1px solid rgba(var(--nasab-gold-rgb), .15)' }}>
                     <div style={{ display:'flex', justifyContent:'space-between' }}>
                       <span style={{ fontSize:'13px', color:'var(--nasab-pearl)' }}>رصيد المحفظة:</span>
                       <span style={{ fontSize:'14px', fontWeight:'800', color:'#22c55e' }}>680,000 ر.س</span>
@@ -582,7 +584,7 @@ export default function UserFlows() {
                   <p style={{ color:'var(--nasab-pearl)', fontSize:'13px', marginBottom:'20px', lineHeight:1.7 }}>تم إتمام الصفقة بنجاح وتقييمها. شكراً لدعمك لأعمال العائلة!</p>
                   <div style={{ display:'flex', gap:'8px', justifyContent:'center', flexWrap:'wrap', marginBottom:'22px' }}>
                     {['💳 دفع مؤكد','⭐ تقييم منشور','🤝 علاقة مثلّثة'].map(t=>(
-                      <span key={t} style={{ background:'rgba(201,168,76,.12)', color:'var(--nasab-gold)', border:'1px solid rgba(201,168,76,.2)', borderRadius:'999px', padding:'4px 12px', fontSize:'12px', fontWeight:'700' }}>{t}</span>
+                      <span key={t} style={{ background:'rgba(var(--nasab-gold-rgb), .12)', color:'var(--nasab-gold)', border:'1px solid rgba(var(--nasab-gold-rgb), .2)', borderRadius:'999px', padding:'4px 12px', fontSize:'12px', fontWeight:'700' }}>{t}</span>
                     ))}
                   </div>
                   <button onClick={()=>{ setDealStep('browse'); setSelService(null); setQuoteDesc(''); setRating(0); setReviewText(''); }} className="btn-primary" style={{ padding:'12px 28px' }}>استعرض خدمات أخرى</button>

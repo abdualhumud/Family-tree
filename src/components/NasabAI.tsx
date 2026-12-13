@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { QuickDialog, useToast } from '@/components/ui/QuickDialog';
 
 /* ─────────────────────────────────────────────────────────────────────────────
    NASAB AI — Family Intelligence Engine
@@ -40,7 +41,7 @@ const BIOGRAPHIES = [
 
 const DIGEST_SECTIONS = [
   {
-    id: 1, title: 'أبرز الأخبار', icon: '📰', color: '#C9A84C',
+    id: 1, title: 'أبرز الأخبار', icon: '📰', color: 'var(--nasab-gold)',
     items: [
       { text: 'تخرّج 7 أعضاء هذا الأسبوع من جامعات مرموقة داخل وخارج المملكة', time: 'الأحد' },
       { text: 'افتُتح أول فرع لمطعم "الحجازي الأصيل" في الرياض بحضور 200 عضو', time: 'الثلاثاء' },
@@ -82,6 +83,8 @@ const QUICK_QUERIES = [
 
 /* ════════════════════════════════════════════════════════════════════════════ */
 export default function NasabAI() {
+  const [schedOpen, setSchedOpen] = useState(false);
+  const { toast, toastNode } = useToast();
   const [activeTab,   setActiveTab]   = useState<'oracle'|'pulse'|'biographer'|'digest'>('oracle');
   const [messages,    setMessages]    = useState<Message[]>([{ id: 0, role: 'ai', time: 'الآن', text: 'أهلاً في نسب AI — الذاكرة الحية لعائلتك. يمكنني الإجابة على أي سؤال، تحليل العلاقات، وكتابة قصص التراث. كيف أساعدك؟' }]);
   const [inputText,   setInputText]   = useState('');
@@ -122,9 +125,9 @@ export default function NasabAI() {
     <div style={{ minHeight:'100vh', background:'var(--nasab-night)', display:'flex', flexDirection:'column', fontFamily:'var(--font-body)' }}>
 
       {/* Header */}
-      <div style={{ padding:'24px 28px 0', borderBottom:'1px solid rgba(201,168,76,.1)' }}>
+      <div style={{ padding:'24px 28px 0', borderBottom:'1px solid rgba(var(--nasab-gold-rgb), .1)' }}>
         <div style={{ display:'flex', alignItems:'center', gap:'16px', marginBottom:'20px' }}>
-          <div style={{ width:'52px', height:'52px', borderRadius:'50%', background:'linear-gradient(135deg,#8B6914,#C9A84C)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'24px', boxShadow:'0 0 24px rgba(201,168,76,.4)', flexShrink:0 }}>🤖</div>
+          <div style={{ width:'52px', height:'52px', borderRadius:'50%', background:'linear-gradient(135deg,var(--nasab-gold-deep),var(--nasab-gold))', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'24px', boxShadow:'0 0 24px rgba(var(--nasab-gold-rgb), .4)', flexShrink:0 }}>🤖</div>
           <div>
             <h1 style={{ margin:0, fontSize:'22px', fontWeight:'900', fontFamily:'var(--font-display)', color:'var(--nasab-gold)' }}>نسب AI</h1>
             <p style={{ margin:0, fontSize:'12px', color:'var(--nasab-pearl)' }}>الذاكرة الحية للعائلة · Family Intelligence Engine</p>
@@ -155,10 +158,10 @@ export default function NasabAI() {
           <div style={{ flex:1, overflowY:'auto', padding:'20px 28px', display:'flex', flexDirection:'column', gap:'16px' }}>
             {messages.map(msg => (
               <div key={msg.id} style={{ display:'flex', gap:'12px', flexDirection:msg.role==='user'?'row-reverse':'row', alignItems:'flex-start' }}>
-                <div style={{ width:'36px', height:'36px', borderRadius:'50%', flexShrink:0, background:msg.role==='ai'?'linear-gradient(135deg,#8B6914,#C9A84C)':'rgba(255,255,255,.1)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'15px', fontWeight:'800', color:msg.role==='ai'?'#000':'var(--nasab-pearl)' }}>
+                <div style={{ width:'36px', height:'36px', borderRadius:'50%', flexShrink:0, background:msg.role==='ai'?'linear-gradient(135deg,var(--nasab-gold-deep),var(--nasab-gold))':'rgba(255,255,255,.1)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'15px', fontWeight:'800', color:msg.role==='ai'?'#000':'var(--nasab-pearl)' }}>
                   {msg.role==='ai'?'🤖':'أ'}
                 </div>
-                <div style={{ maxWidth:'70%', background:msg.role==='ai'?'rgba(201,168,76,.08)':'rgba(255,255,255,.06)', border:`1px solid ${msg.role==='ai'?'rgba(201,168,76,.2)':'rgba(255,255,255,.1)'}`, borderRadius:msg.role==='ai'?'4px 18px 18px 18px':'18px 4px 18px 18px', padding:'12px 16px' }}>
+                <div style={{ maxWidth:'70%', background:msg.role==='ai'?'rgba(var(--nasab-gold-rgb), .08)':'rgba(255,255,255,.06)', border:`1px solid ${msg.role==='ai'?'rgba(var(--nasab-gold-rgb), .2)':'rgba(255,255,255,.1)'}`, borderRadius:msg.role==='ai'?'4px 18px 18px 18px':'18px 4px 18px 18px', padding:'12px 16px' }}>
                   <p style={{ margin:0, fontSize:'14px', color:'#fff', lineHeight:1.7 }}>{msg.text}</p>
                   <div style={{ fontSize:'10px', color:'var(--nasab-muted)', marginTop:'6px', textAlign:msg.role==='user'?'left':'right' }}>{msg.time}</div>
                 </div>
@@ -166,8 +169,8 @@ export default function NasabAI() {
             ))}
             {isTyping && (
               <div style={{ display:'flex', gap:'12px', alignItems:'flex-start' }}>
-                <div style={{ width:'36px', height:'36px', borderRadius:'50%', background:'linear-gradient(135deg,#8B6914,#C9A84C)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'15px' }}>🤖</div>
-                <div style={{ background:'rgba(201,168,76,.08)', border:'1px solid rgba(201,168,76,.2)', borderRadius:'4px 18px 18px 18px', padding:'14px 18px', display:'flex', gap:'5px', alignItems:'center' }}>
+                <div style={{ width:'36px', height:'36px', borderRadius:'50%', background:'linear-gradient(135deg,var(--nasab-gold-deep),var(--nasab-gold))', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'15px' }}>🤖</div>
+                <div style={{ background:'rgba(var(--nasab-gold-rgb), .08)', border:'1px solid rgba(var(--nasab-gold-rgb), .2)', borderRadius:'4px 18px 18px 18px', padding:'14px 18px', display:'flex', gap:'5px', alignItems:'center' }}>
                   {[.3,.6,1].map((o,i)=><div key={i} style={{ width:'7px', height:'7px', borderRadius:'50%', background:'var(--nasab-gold)', opacity:o }} />)}
                 </div>
               </div>
@@ -176,12 +179,12 @@ export default function NasabAI() {
           </div>
           <div style={{ padding:'0 28px 10px', display:'flex', gap:'8px', overflowX:'auto', scrollbarWidth:'none' }}>
             {QUICK_QUERIES.map((q,i)=>(
-              <button key={i} onClick={()=>sendMessage(q)} style={{ padding:'6px 14px', borderRadius:'999px', border:'1px solid rgba(201,168,76,.2)', background:'rgba(201,168,76,.06)', color:'var(--nasab-pearl)', fontSize:'11px', cursor:'pointer', whiteSpace:'nowrap', fontFamily:'var(--font-body)' }}>{q}</button>
+              <button key={i} onClick={()=>sendMessage(q)} style={{ padding:'6px 14px', borderRadius:'999px', border:'1px solid rgba(var(--nasab-gold-rgb), .2)', background:'rgba(var(--nasab-gold-rgb), .06)', color:'var(--nasab-pearl)', fontSize:'11px', cursor:'pointer', whiteSpace:'nowrap', fontFamily:'var(--font-body)' }}>{q}</button>
             ))}
           </div>
-          <div style={{ padding:'10px 28px 20px', borderTop:'1px solid rgba(201,168,76,.1)', display:'flex', gap:'12px' }}>
+          <div style={{ padding:'10px 28px 20px', borderTop:'1px solid rgba(var(--nasab-gold-rgb), .1)', display:'flex', gap:'12px' }}>
             <input value={inputText} onChange={e=>setInputText(e.target.value)} onKeyDown={e=>e.key==='Enter'&&sendMessage(inputText)} placeholder="اسأل عن العائلة بالعربية..." className="nasab-input" style={{ flex:1 }} />
-            <button onClick={()=>sendMessage(inputText)} disabled={!inputText.trim()||isTyping} style={{ width:'44px', height:'44px', borderRadius:'12px', background:inputText.trim()?'linear-gradient(135deg,#8B6914,#C9A84C)':'rgba(255,255,255,.06)', border:'none', cursor:'pointer', fontSize:'18px', color:inputText.trim()?'#000':'var(--nasab-muted)' }}>→</button>
+            <button onClick={()=>sendMessage(inputText)} disabled={!inputText.trim()||isTyping} style={{ width:'44px', height:'44px', borderRadius:'12px', background:inputText.trim()?'linear-gradient(135deg,var(--nasab-gold-deep),var(--nasab-gold))':'rgba(255,255,255,.06)', border:'none', cursor:'pointer', fontSize:'18px', color:inputText.trim()?'#000':'var(--nasab-muted)' }}>→</button>
           </div>
         </div>
       )}
@@ -189,7 +192,7 @@ export default function NasabAI() {
       {/* ── PULSE ── */}
       {activeTab==='pulse' && (
         <div style={{ flex:1, overflowY:'auto', padding:'24px 28px' }}>
-          <div style={{ background:'linear-gradient(135deg,rgba(201,168,76,.1),transparent)', borderRadius:'20px', padding:'24px', marginBottom:'24px', border:'1px solid rgba(201,168,76,.15)', display:'grid', gridTemplateColumns:'auto 1fr', gap:'24px', alignItems:'center' }}>
+          <div style={{ background:'linear-gradient(135deg,rgba(var(--nasab-gold-rgb), .1),transparent)', borderRadius:'20px', padding:'24px', marginBottom:'24px', border:'1px solid rgba(var(--nasab-gold-rgb), .15)', display:'grid', gridTemplateColumns:'auto 1fr', gap:'24px', alignItems:'center' }}>
             <div style={{ position:'relative', width:'110px', height:'110px' }}>
               <svg viewBox="0 0 110 110" style={{ transform:'rotate(-90deg)', width:'110px', height:'110px' }}>
                 <circle cx="55" cy="55" r="48" fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="8"/>
@@ -236,11 +239,11 @@ export default function NasabAI() {
                 </div>
                 <div style={{ fontSize:'20px' }}>{member.trend==='up'?'📈':member.trend==='down'?'📉':'➡️'}</div>
                 <span style={{ background:`${RC[member.risk]}15`, color:RC[member.risk], border:`1px solid ${RC[member.risk]}30`, borderRadius:'999px', padding:'4px 10px', fontSize:'11px', fontWeight:'800' }}>{RL[member.risk]}</span>
-                {member.risk!=='healthy' && <button style={{ background:'rgba(201,168,76,.1)', border:'1px solid rgba(201,168,76,.2)', borderRadius:'8px', padding:'6px 12px', color:'var(--nasab-gold)', fontSize:'11px', fontWeight:'700', cursor:'pointer', fontFamily:'var(--font-body)', whiteSpace:'nowrap' }}>📨 تواصل</button>}
+                {member.risk!=='healthy' && <button style={{ background:'rgba(var(--nasab-gold-rgb), .1)', border:'1px solid rgba(var(--nasab-gold-rgb), .2)', borderRadius:'8px', padding:'6px 12px', color:'var(--nasab-gold)', fontSize:'11px', fontWeight:'700', cursor:'pointer', fontFamily:'var(--font-body)', whiteSpace:'nowrap' }}>📨 تواصل</button>}
               </div>
             ))}
           </div>
-          <div style={{ marginTop:'20px', padding:'16px 20px', background:'rgba(201,168,76,.06)', borderRadius:'14px', border:'1px dashed rgba(201,168,76,.25)', display:'flex', gap:'12px', alignItems:'flex-start' }}>
+          <div style={{ marginTop:'20px', padding:'16px 20px', background:'rgba(var(--nasab-gold-rgb), .06)', borderRadius:'14px', border:'1px dashed rgba(var(--nasab-gold-rgb), .25)', display:'flex', gap:'12px', alignItems:'flex-start' }}>
             <span style={{ fontSize:'24px' }}>🤖</span>
             <div>
               <div style={{ fontSize:'12px', fontWeight:'700', color:'var(--nasab-gold)', marginBottom:'4px' }}>اقتراح نسب AI</div>
@@ -254,7 +257,7 @@ export default function NasabAI() {
       {/* ── BIOGRAPHER ── */}
       {activeTab==='biographer' && (
         <div style={{ flex:1, overflowY:'auto', padding:'24px 28px' }}>
-          <div style={{ background:'linear-gradient(135deg,rgba(201,168,76,.1),transparent)', borderRadius:'20px', padding:'22px 24px', marginBottom:'24px', border:'1px solid rgba(201,168,76,.2)' }}>
+          <div style={{ background:'linear-gradient(135deg,rgba(var(--nasab-gold-rgb), .1),transparent)', borderRadius:'20px', padding:'22px 24px', marginBottom:'24px', border:'1px solid rgba(var(--nasab-gold-rgb), .2)' }}>
             <h2 style={{ color:'var(--nasab-gold)', fontFamily:'var(--font-display)', fontSize:'18px', fontWeight:'800', margin:'0 0 6px' }}>📖 توليد سيرة ذاتية بالذكاء الاصطناعي</h2>
             <p style={{ color:'var(--nasab-pearl)', fontSize:'13px', margin:'0 0 16px' }}>اختر عضواً من الشجرة ونوع القصة، وسيكتب نسب AI سيرة حية من البيانات والذكريات.</p>
             <div style={{ display:'flex', gap:'10px', flexWrap:'wrap' }}>
@@ -272,11 +275,11 @@ export default function NasabAI() {
           </div>
           <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))', gap:'16px' }}>
             {BIOGRAPHIES.map(bio=>(
-              <div key={bio.id} style={{ background:'var(--nasab-glass)', borderRadius:'18px', border:'1px solid rgba(201,168,76,.12)', overflow:'hidden', cursor:'pointer' }} onClick={()=>setSelectedBio(selectedBio?.id===bio.id?null:bio)}>
-                <div style={{ padding:'16px 18px', borderBottom:'1px solid rgba(201,168,76,.08)', background:bio.type==='bedtime'?'linear-gradient(135deg,rgba(107,79,187,.15),transparent)':'linear-gradient(135deg,rgba(201,168,76,.1),transparent)' }}>
+              <div key={bio.id} style={{ background:'var(--nasab-glass)', borderRadius:'18px', border:'1px solid rgba(var(--nasab-gold-rgb), .12)', overflow:'hidden', cursor:'pointer' }} onClick={()=>setSelectedBio(selectedBio?.id===bio.id?null:bio)}>
+                <div style={{ padding:'16px 18px', borderBottom:'1px solid rgba(var(--nasab-gold-rgb), .08)', background:bio.type==='bedtime'?'linear-gradient(135deg,rgba(107,79,187,.15),transparent)':'linear-gradient(135deg,rgba(var(--nasab-gold-rgb), .1),transparent)' }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
                     <div>
-                      <span style={{ background:bio.type==='bedtime'?'rgba(107,79,187,.2)':'rgba(201,168,76,.15)', color:bio.type==='bedtime'?'#a78bfa':'var(--nasab-gold)', borderRadius:'999px', padding:'2px 10px', fontSize:'10px', fontWeight:'700', display:'inline-block', marginBottom:'8px' }}>{bio.type==='bedtime'?'🌙 قصة أطفال':'📜 سيرة ذاتية'}</span>
+                      <span style={{ background:bio.type==='bedtime'?'rgba(107,79,187,.2)':'rgba(var(--nasab-gold-rgb), .15)', color:bio.type==='bedtime'?'#a78bfa':'var(--nasab-gold)', borderRadius:'999px', padding:'2px 10px', fontSize:'10px', fontWeight:'700', display:'inline-block', marginBottom:'8px' }}>{bio.type==='bedtime'?'🌙 قصة أطفال':'📜 سيرة ذاتية'}</span>
                       <h3 style={{ color:'#fff', fontFamily:'var(--font-display)', fontSize:'15px', fontWeight:'800', margin:0 }}>{bio.subject}</h3>
                       <div style={{ fontSize:'11px', color:'var(--nasab-pearl)', marginTop:'2px' }}>{bio.year}</div>
                     </div>
@@ -287,10 +290,10 @@ export default function NasabAI() {
                   <p style={{ fontSize:'13px', color:'var(--nasab-pearl)', margin:'0 0 12px', lineHeight:1.7, fontStyle:'italic' }}>&ldquo;{bio.preview}&rdquo;</p>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
                     <span style={{ fontSize:'11px', color:'var(--nasab-muted)' }}>⏱ {bio.readTime}</span>
-                    <button style={{ background:'rgba(201,168,76,.1)', border:'none', borderRadius:'8px', padding:'5px 12px', color:'var(--nasab-gold)', fontSize:'11px', fontWeight:'700', cursor:'pointer', fontFamily:'var(--font-body)' }}>{selectedBio?.id===bio.id?'▲ أخفِ':'▼ اقرأ كاملاً'}</button>
+                    <button style={{ background:'rgba(var(--nasab-gold-rgb), .1)', border:'none', borderRadius:'8px', padding:'5px 12px', color:'var(--nasab-gold)', fontSize:'11px', fontWeight:'700', cursor:'pointer', fontFamily:'var(--font-body)' }}>{selectedBio?.id===bio.id?'▲ أخفِ':'▼ اقرأ كاملاً'}</button>
                   </div>
                   {selectedBio?.id===bio.id && (
-                    <div style={{ marginTop:'14px', borderTop:'1px solid rgba(201,168,76,.08)', paddingTop:'14px' }}>
+                    <div style={{ marginTop:'14px', borderTop:'1px solid rgba(var(--nasab-gold-rgb), .08)', paddingTop:'14px' }}>
                       <p style={{ fontSize:'14px', color:'#fff', lineHeight:1.9, margin:'0 0 14px' }}>{bio.full}</p>
                       <div style={{ display:'flex', gap:'8px' }}>
                         <button className="btn-primary" style={{ flex:1, padding:'8px', fontSize:'12px' }}>📤 مشاركة</button>
@@ -308,7 +311,7 @@ export default function NasabAI() {
       {/* ── DIGEST ── */}
       {activeTab==='digest' && (
         <div style={{ flex:1, overflowY:'auto', padding:'24px 28px' }}>
-          <div style={{ background:'linear-gradient(135deg,rgba(201,168,76,.12),transparent)', borderRadius:'20px', padding:'24px', marginBottom:'24px', border:'1px solid rgba(201,168,76,.2)', textAlign:'center' }}>
+          <div style={{ background:'linear-gradient(135deg,rgba(var(--nasab-gold-rgb), .12),transparent)', borderRadius:'20px', padding:'24px', marginBottom:'24px', border:'1px solid rgba(var(--nasab-gold-rgb), .2)', textAlign:'center' }}>
             <div style={{ fontSize:'36px', marginBottom:'8px' }}>🌅</div>
             <h2 style={{ color:'var(--nasab-gold)', fontFamily:'var(--font-display)', fontSize:'22px', fontWeight:'900', margin:'0 0 4px' }}>نشرة الصباح العائلية</h2>
             <p style={{ color:'var(--nasab-pearl)', fontSize:'13px', margin:'0 0 14px' }}>الأسبوع الأول من مارس 2026 · توليد تلقائي بالذكاء الاصطناعي</p>
@@ -320,7 +323,7 @@ export default function NasabAI() {
           </div>
           <div style={{ display:'flex', flexDirection:'column', gap:'12px' }}>
             {DIGEST_SECTIONS.map(sec=>(
-              <div key={sec.id} style={{ background:'var(--nasab-glass)', borderRadius:'16px', border:'1px solid rgba(201,168,76,.1)', overflow:'hidden' }}>
+              <div key={sec.id} style={{ background:'var(--nasab-glass)', borderRadius:'16px', border:'1px solid rgba(var(--nasab-gold-rgb), .1)', overflow:'hidden' }}>
                 <button onClick={()=>setDigestExp(digestExp===sec.id?null:sec.id)} style={{ width:'100%', padding:'16px 18px', background:'none', border:'none', cursor:'pointer', display:'flex', alignItems:'center', gap:'12px' }}>
                   <span style={{ fontSize:'22px' }}>{sec.icon}</span>
                   <span style={{ fontSize:'15px', fontWeight:'800', color:'#fff', fontFamily:'var(--font-display)', flex:1, textAlign:'right' }}>{sec.title}</span>
@@ -328,7 +331,7 @@ export default function NasabAI() {
                   <span style={{ color:'var(--nasab-pearl)', fontSize:'14px' }}>{digestExp===sec.id?'▲':'▼'}</span>
                 </button>
                 {digestExp===sec.id && (
-                  <div style={{ borderTop:'1px solid rgba(201,168,76,.08)' }}>
+                  <div style={{ borderTop:'1px solid rgba(var(--nasab-gold-rgb), .08)' }}>
                     {sec.items.map((item,idx)=>(
                       <div key={idx} style={{ padding:'12px 18px', display:'flex', gap:'12px', alignItems:'flex-start', borderBottom:idx<sec.items.length-1?'1px solid rgba(255,255,255,.04)':'none' }}>
                         <div style={{ width:'6px', height:'6px', borderRadius:'50%', background:sec.color, marginTop:'7px', flexShrink:0 }}/>
@@ -347,7 +350,15 @@ export default function NasabAI() {
               <div style={{ fontSize:'11px', color:'var(--nasab-pearl)', marginTop:'2px' }}>كل إثنين الساعة 7:00 صباحاً · تلقائي بالذكاء الاصطناعي</div>
             </div>
             <div style={{ display:'flex', gap:'8px' }}>
-              <button className="btn-primary" style={{ padding:'8px 16px', fontSize:'12px' }}>⚙️ ضبط الجدول</button>
+              <button className="btn-primary" style={{ padding:'8px 16px', fontSize:'12px' }} onClick={() => setSchedOpen(true)}>⚙️ ضبط الجدول</button>
+              {toastNode}
+              <QuickDialog open={schedOpen} title="جدولة نشرة الصباح"
+                fields={[
+                  { key: 'day', label: 'يوم الإرسال', type: 'select', options: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], defaultValue: 'الإثنين' },
+                  { key: 'time', label: 'الساعة', type: 'select', options: ['06:00', '07:00', '08:00', '09:00'], defaultValue: '07:00' },
+                ]}
+                submitLabel="حفظ الجدول" onClose={() => setSchedOpen(false)}
+                onSubmit={v => { setSchedOpen(false); toast(`تم ضبط النشرة: ${v.day} الساعة ${v.time}`); }} />
               <button className="btn-ghost"   style={{ padding:'8px 16px', fontSize:'12px' }}>📤 إرسال الآن</button>
             </div>
           </div>

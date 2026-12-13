@@ -450,8 +450,8 @@ export const familyNews: FamilyNews[] = [
     id: 'n1',
     author: 'د. خالد عبدالله الأمين',
     authorRole: 'رئيس مجلس العائلة',
-    content: 'بسم الله الرحمن الرحيم، يسعدنا دعوتكم لحضور اجتماع مجلس العائلة السنوي يوم الجمعة القادم في قصر الوالد — الرياض. سيتم مناقشة خطة التطوير العائلي لعام ١٤٤٧ هـ وصندوق المبرّة.',
-    time: 'منذ ٣ ساعات',
+    content: 'بسم الله الرحمن الرحيم، يسعدنا دعوتكم لحضور اجتماع مجلس العائلة السنوي يوم الجمعة القادم في قصر الوالد — الرياض. سيتم مناقشة خطة التطوير العائلي لعام 1447 هـ وصندوق المبرّة.',
+    time: 'منذ 3 ساعات',
     type: 'announcement',
     reactions: { heart: 47, clap: 23, prayer: 31 },
     pinned: true,
@@ -461,7 +461,7 @@ export const familyNews: FamilyNews[] = [
     author: 'عبدالعزيز سلطان الأمين',
     authorRole: 'رائد أعمال',
     content: 'الحمد لله، تم إطلاق شركتنا الجديدة في مجال التقنية المالية "نماء تك" في حفل احتفالي بحضور نخبة من رجال الأعمال. فخور بهذا الإنجاز وشاكر لدعم عائلتنا الكريمة 🚀',
-    time: 'منذ ٥ ساعات',
+    time: 'منذ 5 ساعات',
     type: 'achievement',
     reactions: { heart: 89, clap: 67, prayer: 12 },
   },
@@ -470,7 +470,7 @@ export const familyNews: FamilyNews[] = [
     author: 'محمد خالد الأمين',
     authorRole: 'طبيب قلبية',
     content: 'بكل فخر وسعادة أعلن تخرج ابني إبراهيم من جامعة الملك سعود بمرتبة الشرف الأولى في كلية الطب 🎓 اللهم اجعله من العلماء العاملين',
-    time: 'منذ ١٢ ساعة',
+    time: 'منذ 12 ساعة',
     type: 'achievement',
     reactions: { heart: 134, clap: 98, prayer: 76 },
   },
@@ -478,7 +478,7 @@ export const familyNews: FamilyNews[] = [
     id: 'n4',
     author: 'منى أحمد الأمين',
     authorRole: 'طبيبة أسنان',
-    content: 'تذكير: حفل زفاف ابنة عمنا سلمى يوسف الأمين سيكون مساء الثلاثاء ٥ مارس في قاعة الروضة بجدة. نبارك للعريس والعروس وأهليهما الكرام 💍',
+    content: 'تذكير: حفل زفاف ابنة عمنا سلمى يوسف الأمين سيكون مساء الثلاثاء 5 مارس في قاعة الروضة بجدة. نبارك للعريس والعروس وأهليهما الكرام 💍',
     time: 'منذ يوم واحد',
     type: 'event',
     reactions: { heart: 201, clap: 145, prayer: 89 },
@@ -497,7 +497,7 @@ export const familyNews: FamilyNews[] = [
     author: 'سلطان عبدالله الأمين',
     authorRole: 'نائب رئيس المجلس',
     content: 'رحل إلى رحمة الله تعالى والدنا الحاج عبدالله إبراهيم الأمين — رحمه الله رحمة واسعة وأسكنه فسيح جناته. صلاة الجنازة غداً بعد صلاة الفجر في المسجد الكبير.',
-    time: 'منذ ٣ أيام',
+    time: 'منذ 3 أيام',
     type: 'memorial',
     reactions: { heart: 312, clap: 0, prayer: 445 },
   },
@@ -505,33 +505,33 @@ export const familyNews: FamilyNews[] = [
 
 // ── GALLERY ──
 export const galleryItems: GalleryItem[] = [
-  { id: 'g1', title: 'عشاء العائلة الكبير', year: '٢٠٢٤', type: 'photo', description: 'تجمع العائلة في منزل الوالد الكريم', tags: ['عائلة', 'تجمع'], uploader: 'خالد الأمين', likes: 89, color: '#2D4A3E' },
-  { id: 'g2', title: 'رحلة الطائف', year: '٢٠٢٣', type: 'photo', description: 'رحلة الأطفال الصيفية إلى الطائف', tags: ['رحلة', 'أطفال'], uploader: 'سارة الأمين', likes: 67, color: '#3D2B1F' },
-  { id: 'g3', title: 'حفل التخرج', year: '٢٠٢٤', type: 'video', description: 'تخرج محمد خالد من الجامعة', tags: ['تخرج', 'إنجاز'], uploader: 'محمد الأمين', likes: 145, color: '#1A3A5C' },
-  { id: 'g4', title: 'زيارة المدينة المنورة', year: '٢٠٢٣', type: 'photo', description: 'رحلة العائلة لزيارة المدينة المنورة', tags: ['دين', 'سياحة'], uploader: 'عبدالرحمن الأمين', likes: 201, color: '#3D1F2B' },
-  { id: 'g5', title: 'اليوم الوطني ٩٣', year: '٢٠٢٣', type: 'photo', description: 'احتفال العائلة باليوم الوطني', tags: ['وطن', 'احتفال'], uploader: 'تركي الأمين', likes: 78, color: '#1F3D2B' },
-  { id: 'g6', title: 'إفطار رمضان', year: '٢٠٢٤', type: 'video', description: 'إفطار جماعي للعائلة في رمضان', tags: ['رمضان', 'تجمع'], uploader: 'نورة الأمين', likes: 234, color: '#2D2B3D' },
+  { id: 'g1', title: 'عشاء العائلة الكبير', year: '2024', type: 'photo', description: 'تجمع العائلة في منزل الوالد الكريم', tags: ['عائلة', 'تجمع'], uploader: 'خالد الأمين', likes: 89, color: '#2D4A3E' },
+  { id: 'g2', title: 'رحلة الطائف', year: '2023', type: 'photo', description: 'رحلة الأطفال الصيفية إلى الطائف', tags: ['رحلة', 'أطفال'], uploader: 'سارة الأمين', likes: 67, color: '#3D2B1F' },
+  { id: 'g3', title: 'حفل التخرج', year: '2024', type: 'video', description: 'تخرج محمد خالد من الجامعة', tags: ['تخرج', 'إنجاز'], uploader: 'محمد الأمين', likes: 145, color: '#1A3A5C' },
+  { id: 'g4', title: 'زيارة المدينة المنورة', year: '2023', type: 'photo', description: 'رحلة العائلة لزيارة المدينة المنورة', tags: ['دين', 'سياحة'], uploader: 'عبدالرحمن الأمين', likes: 201, color: '#3D1F2B' },
+  { id: 'g5', title: 'اليوم الوطني 93', year: '2023', type: 'photo', description: 'احتفال العائلة باليوم الوطني', tags: ['وطن', 'احتفال'], uploader: 'تركي الأمين', likes: 78, color: '#1F3D2B' },
+  { id: 'g6', title: 'إفطار رمضان', year: '2024', type: 'video', description: 'إفطار جماعي للعائلة في رمضان', tags: ['رمضان', 'تجمع'], uploader: 'نورة الأمين', likes: 234, color: '#2D2B3D' },
 ];
 
 // ── TRANSACTIONS ──
 export const transactions: Transaction[] = [
-  { id: 't1', description: 'اشتراكات العائلة - فبراير ٢٠٢٦', amount: 24500, type: 'income', date: '١ فبراير ٢٠٢٦', member: 'المجموعة', approved: true, category: 'اشتراكات' },
-  { id: 't2', description: 'منحة دراسية - إبراهيم محمد الأمين', amount: -8000, type: 'scholarship', date: '٣ فبراير ٢٠٢٦', member: 'إبراهيم الأمين', approved: true, category: 'منح' },
-  { id: 't3', description: 'تبرع جمعية الأيتام الرياض', amount: -5000, type: 'charity', date: '٧ فبراير ٢٠٢٦', member: 'مجلس العائلة', approved: true, category: 'صدقة' },
-  { id: 't4', description: 'مساعدة طارئة - علاج طبي', amount: -12000, type: 'expense', date: '١٠ فبراير ٢٠٢٦', member: 'ناصر الأمين', approved: true, category: 'صحة' },
-  { id: 't5', description: 'اشتراكات العائلة - جدة وفرعها', amount: 18000, type: 'income', date: '١٥ فبراير ٢٠٢٦', member: 'فرع جدة', approved: true, category: 'اشتراكات' },
-  { id: 't6', description: 'صيانة قاعة التجمعات العائلية', amount: -3500, type: 'expense', date: '١٨ فبراير ٢٠٢٦', member: 'أمين الصندوق', approved: true, category: 'صيانة' },
-  { id: 't7', description: 'عائد استثمار الأسهم - محفظة العائلة', amount: 11200, type: 'income', date: '٢٠ فبراير ٢٠٢٦', member: 'المحفظة الاستثمارية', approved: true, category: 'استثمار' },
-  { id: 't8', description: 'طلب منحة - سلمى يوسف الأمين', amount: -6000, type: 'scholarship', date: '٢٢ فبراير ٢٠٢٦', member: 'سلمى الأمين', approved: false, category: 'منح' },
+  { id: 't1', description: 'اشتراكات العائلة - فبراير 2026', amount: 24500, type: 'income', date: '1 فبراير 2026', member: 'المجموعة', approved: true, category: 'اشتراكات' },
+  { id: 't2', description: 'منحة دراسية - إبراهيم محمد الأمين', amount: -8000, type: 'scholarship', date: '3 فبراير 2026', member: 'إبراهيم الأمين', approved: true, category: 'منح' },
+  { id: 't3', description: 'تبرع جمعية الأيتام الرياض', amount: -5000, type: 'charity', date: '7 فبراير 2026', member: 'مجلس العائلة', approved: true, category: 'صدقة' },
+  { id: 't4', description: 'مساعدة طارئة - علاج طبي', amount: -12000, type: 'expense', date: '10 فبراير 2026', member: 'ناصر الأمين', approved: true, category: 'صحة' },
+  { id: 't5', description: 'اشتراكات العائلة - جدة وفرعها', amount: 18000, type: 'income', date: '15 فبراير 2026', member: 'فرع جدة', approved: true, category: 'اشتراكات' },
+  { id: 't6', description: 'صيانة قاعة التجمعات العائلية', amount: -3500, type: 'expense', date: '18 فبراير 2026', member: 'أمين الصندوق', approved: true, category: 'صيانة' },
+  { id: 't7', description: 'عائد استثمار الأسهم - محفظة العائلة', amount: 11200, type: 'income', date: '20 فبراير 2026', member: 'المحفظة الاستثمارية', approved: true, category: 'استثمار' },
+  { id: 't8', description: 'طلب منحة - سلمى يوسف الأمين', amount: -6000, type: 'scholarship', date: '22 فبراير 2026', member: 'سلمى الأمين', approved: false, category: 'منح' },
 ];
 
 // ── BUSINESSES ──
 export const businesses: BusinessListing[] = [
   { id: 'b1', name: 'نماء تك', owner: 'عبدالعزيز سلطان الأمين', sector: 'تقنية مالية', city: 'الرياض', founded: 2023, logo: '💳', description: 'شركة ناشئة متخصصة في حلول الدفع الرقمي والتقنية المالية', verified: true, generation: 4, employees: 45 },
-  { id: 'b2', name: 'عيادة الأمين للقلبية', owner: 'محمد خالد الأمين', sector: 'رعاية صحية', city: 'الرياض', founded: 2005, logo: '🏥', description: 'عيادة متخصصة في أمراض القلب والأوعية الدموية — خبرة تجاوز ٢٠ عاماً', verified: true, generation: 4, employees: 28 },
+  { id: 'b2', name: 'عيادة الأمين للقلبية', owner: 'محمد خالد الأمين', sector: 'رعاية صحية', city: 'الرياض', founded: 2005, logo: '🏥', description: 'عيادة متخصصة في أمراض القلب والأوعية الدموية — خبرة تجاوز 20 عاماً', verified: true, generation: 4, employees: 28 },
   { id: 'b3', name: 'الأمين للإنشاء والتطوير', owner: 'يوسف أحمد الأمين', sector: 'عقارات وإنشاء', city: 'جدة', founded: 1998, logo: '🏗️', description: 'شركة رائدة في التطوير العقاري وإنشاء المجمعات السكنية بالمنطقة الغربية', verified: true, generation: 4, employees: 120 },
   { id: 'b4', name: 'مكتب ريم للمحاماة', owner: 'ريم ناصر الأمين', sector: 'خدمات قانونية', city: 'الرياض', founded: 2012, logo: '⚖️', description: 'مكتب قانوني متخصص في التحكيم التجاري والعقود وقضايا الأعمال', verified: true, generation: 4, employees: 12 },
-  { id: 'b5', name: 'الأمين للاستيراد والتصدير', owner: 'تركي ناصر الأمين', sector: 'تجارة دولية', city: 'الدمام', founded: 2008, logo: '🚢', description: 'شركة متخصصة في الاستيراد والتصدير مع شركاء في ٢٠ دولة حول العالم', verified: false, generation: 4, employees: 67 },
+  { id: 'b5', name: 'الأمين للاستيراد والتصدير', owner: 'تركي ناصر الأمين', sector: 'تجارة دولية', city: 'الدمام', founded: 2008, logo: '🚢', description: 'شركة متخصصة في الاستيراد والتصدير مع شركاء في 20 دولة حول العالم', verified: false, generation: 4, employees: 67 },
   { id: 'b6', name: 'عيادة منى لطب الأسنان', owner: 'منى أحمد الأمين', sector: 'رعاية صحية', city: 'جدة', founded: 2010, logo: '🦷', description: 'عيادة متخصصة في تجميل الأسنان والتقويم باستخدام أحدث التقنيات', verified: true, generation: 4, employees: 8 },
 ];
 
@@ -558,9 +558,9 @@ export const familyStats = {
 
 // ── NOTIFICATIONS (Silat al-Rahim) ──
 export const notifications = [
-  { id: 'nt1', type: 'birthday', message: 'عيد ميلاد خالد عبدالله الأمين — ٨١ عاماً اليوم 🎂', time: 'اليوم', priority: 'high' },
-  { id: 'nt2', type: 'achievement', message: 'تهانينا لإبراهيم محمد على تخرجه بمرتبة الشرف 🎓', time: 'منذ ٢ أيام', priority: 'medium' },
-  { id: 'nt3', type: 'event', message: 'تذكير: حفل زفاف سلمى بعد ٣ أيام 💍', time: 'منذ يوم', priority: 'medium' },
-  { id: 'nt4', type: 'silence', message: 'لم تتواصل مع عمك سلطان منذ ٤٥ يوماً — تفقده اليوم', time: 'منذ ٣ أيام', priority: 'low' },
+  { id: 'nt1', type: 'birthday', message: 'عيد ميلاد خالد عبدالله الأمين — 81 عاماً اليوم 🎂', time: 'اليوم', priority: 'high' },
+  { id: 'nt2', type: 'achievement', message: 'تهانينا لإبراهيم محمد على تخرجه بمرتبة الشرف 🎓', time: 'منذ 2 أيام', priority: 'medium' },
+  { id: 'nt3', type: 'event', message: 'تذكير: حفل زفاف سلمى بعد 3 أيام 💍', time: 'منذ يوم', priority: 'medium' },
+  { id: 'nt4', type: 'silence', message: 'لم تتواصل مع عمك سلطان منذ 45 يوماً — تفقده اليوم', time: 'منذ 3 أيام', priority: 'low' },
   { id: 'nt5', type: 'fund', message: 'طلب منحة جديد بانتظار موافقتك في صندوق المبرّة', time: 'منذ ساعة', priority: 'high' },
 ];

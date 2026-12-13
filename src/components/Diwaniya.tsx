@@ -1,5 +1,6 @@
 'use client';
 
+import { QuickDialog, useToast } from '@/components/ui/QuickDialog';
 import { useState } from 'react';
 import { familyNews, galleryItems, liveEvents, FamilyNews, GalleryItem } from '@/lib/data';
 
@@ -22,8 +23,8 @@ const typeLabels: Record<string, string> = {
 
 const forumThreads = [
   { id: 'f1', category: 'التراث', title: 'قصص الجدّ إبراهيم — ما سمعتموه من آبائكم', replies: 34, views: 289, author: 'خالد الأمين', time: 'منذ يومين', pinned: true },
-  { id: 'f2', category: 'الأعمال', title: 'فرصة شراكة في مشروع عقاري بجدة — من يهتم؟', replies: 12, views: 98, author: 'يوسف الأمين', time: 'منذ ٣ أيام', pinned: false },
-  { id: 'f3', category: 'الشباب', title: 'نادي القراءة الشهري — كتاب الشهر: "ماذا يريد العرب؟"', replies: 19, views: 134, author: 'محمد خالد', time: 'منذ ٥ أيام', pinned: false },
+  { id: 'f2', category: 'الأعمال', title: 'فرصة شراكة في مشروع عقاري بجدة — من يهتم؟', replies: 12, views: 98, author: 'يوسف الأمين', time: 'منذ 3 أيام', pinned: false },
+  { id: 'f3', category: 'الشباب', title: 'نادي القراءة الشهري — كتاب الشهر: "ماذا يريد العرب؟"', replies: 19, views: 134, author: 'محمد خالد', time: 'منذ 5 أيام', pinned: false },
   { id: 'f4', category: 'المجلس', title: 'مقترح: إنشاء أكاديمية تعليمية لأبناء العائلة', replies: 41, views: 412, author: 'سلطان الأمين', time: 'منذ أسبوع', pinned: true },
   { id: 'f5', category: 'التراث', title: 'هل لدى أحد صور قديمة من الخمسينيات؟', replies: 8, views: 67, author: 'نورة الأمين', time: 'منذ أسبوعين', pinned: false },
 ];
@@ -39,6 +40,12 @@ export default function Diwaniya() {
   const [activeTab, setActiveTab] = useState<DiwaniyaTab>('feed');
   const [newPost, setNewPost] = useState('');
   const [selectedPost, setSelectedPost] = useState<FamilyNews | null>(null);
+  const [threads, setThreads] = useState(forumThreads);
+  const [forumCat, setForumCat] = useState('الكل');
+  const [topicOpen, setTopicOpen] = useState(false);
+  const [showAllOnline, setShowAllOnline] = useState(false);
+  const { toast, toastNode } = useToast();
+  const [feedFilter, setFeedFilter] = useState<'all' | FamilyNews['type']>('all');
   const [selectedPhoto, setSelectedPhoto] = useState<GalleryItem | null>(null);
   const [reactions, setReactions] = useState<Record<string, Record<string, number>>>({});
 
@@ -57,7 +64,7 @@ export default function Diwaniya() {
   ];
 
   return (
-    <div style={{ display: 'flex', height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
+    <div className="resp-stack" style={{ display: 'flex', height: 'var(--page-h)', overflow: 'hidden' }}>
 
       {/* MAIN AREA */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -66,7 +73,7 @@ export default function Diwaniya() {
         <div style={{
           display: 'flex', gap: '0',
           background: 'rgba(28,25,22,0.9)',
-          borderBottom: '1px solid rgba(201,168,76,0.12)',
+          borderBottom: '1px solid rgba(var(--nasab-gold-rgb), 0.12)',
           padding: '0 24px',
           flexShrink: 0,
         }}>
@@ -74,9 +81,9 @@ export default function Diwaniya() {
             <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{
               display: 'flex', alignItems: 'center', gap: '7px',
               padding: '14px 18px',
-              background: 'none', border: 'none', cursor: 'pointer',
-              borderBottom: activeTab === tab.id ? '2px solid #C9A84C' : '2px solid transparent',
-              color: activeTab === tab.id ? '#C9A84C' : '#6B6460',
+              background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer',
+              borderBottom: activeTab === tab.id ? '2px solid var(--nasab-gold)' : '2px solid transparent',
+              color: activeTab === tab.id ? 'var(--nasab-gold)' : '#9A928A',
               fontSize: '13px', fontWeight: activeTab === tab.id ? '700' : '500',
               fontFamily: 'IBM Plex Sans Arabic, sans-serif',
               transition: 'all 0.2s ease',
@@ -85,8 +92,8 @@ export default function Diwaniya() {
               <span>{tab.label}</span>
               {tab.count !== undefined && (
                 <span style={{
-                  background: activeTab === tab.id ? 'rgba(201,168,76,0.2)' : 'rgba(255,255,255,0.06)',
-                  color: activeTab === tab.id ? '#C9A84C' : '#6B6460',
+                  background: activeTab === tab.id ? 'rgba(var(--nasab-gold-rgb), 0.2)' : 'rgba(255,255,255,0.06)',
+                  color: activeTab === tab.id ? 'var(--nasab-gold)' : '#9A928A',
                   padding: '1px 7px', borderRadius: '999px', fontSize: '10px', fontWeight: '700',
                 }}>{tab.count}</span>
               )}
@@ -106,9 +113,9 @@ export default function Diwaniya() {
                 <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
                   <div style={{
                     width: '40px', height: '40px', flexShrink: 0,
-                    background: 'linear-gradient(135deg, rgba(201,168,76,0.3), rgba(201,168,76,0.1))',
+                    background: 'linear-gradient(135deg, rgba(var(--nasab-gold-rgb), 0.3), rgba(var(--nasab-gold-rgb), 0.1))',
                     borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '16px', fontWeight: '700', border: '2px solid rgba(201,168,76,0.3)',
+                    fontSize: '16px', fontWeight: '700', border: '2px solid rgba(var(--nasab-gold-rgb), 0.3)',
                   }}>خ</div>
                   <div style={{ flex: 1 }}>
                     <textarea
@@ -125,7 +132,7 @@ export default function Diwaniya() {
                           <button key={i} style={{
                             background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)',
                             borderRadius: '8px', padding: '5px 10px', cursor: 'pointer',
-                            color: '#6B6460', fontSize: '11px',
+                            color: '#9A928A', fontSize: '11px',
                           }}>{a}</button>
                         ))}
                       </div>
@@ -139,19 +146,25 @@ export default function Diwaniya() {
 
               {/* Filter Row */}
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                <span style={{ fontSize: '12px', color: '#6B6460' }}>تصفية:</span>
-                {['الكل', '📣 إعلانات', '🏆 إنجازات', '📅 فعاليات', '🕯️ تعازي'].map((f, i) => (
-                  <button key={i} style={{
-                    padding: '5px 12px', borderRadius: '999px', fontSize: '12px', cursor: 'pointer',
-                    background: i === 0 ? 'rgba(201,168,76,0.2)' : 'rgba(255,255,255,0.04)',
-                    border: i === 0 ? '1px solid rgba(201,168,76,0.4)' : '1px solid rgba(255,255,255,0.06)',
-                    color: i === 0 ? '#C9A84C' : '#6B6460',
-                  }}>{f}</button>
-                ))}
+                <span style={{ fontSize: '12px', color: '#9A928A' }}>تصفية:</span>
+                {([
+                  ['all', 'الكل'], ['announcement', '📣 إعلانات'], ['achievement', '🏆 إنجازات'],
+                  ['event', '📅 فعاليات'], ['memorial', '🕯️ تعازي'],
+                ] as const).map(([key, label]) => {
+                  const on = feedFilter === key;
+                  return (
+                    <button key={key} onClick={() => setFeedFilter(key)} style={{
+                      padding: '5px 12px', borderRadius: '999px', fontSize: '12px', cursor: 'pointer',
+                      background: on ? 'rgba(var(--nasab-gold-rgb), 0.2)' : 'rgba(255,255,255,0.04)',
+                      border: on ? '1px solid rgba(var(--nasab-gold-rgb), 0.4)' : '1px solid rgba(255,255,255,0.06)',
+                      color: on ? 'var(--nasab-gold)' : '#9A928A',
+                    }}>{label}</button>
+                  );
+                })}
               </div>
 
               {/* Posts */}
-              {familyNews.map(news => (
+              {familyNews.filter(n => feedFilter === 'all' || n.type === feedFilter).map(news => (
                 <div key={news.id} className="glass-card" style={{ padding: '20px', cursor: 'pointer' }}
                   onClick={() => setSelectedPost(news)}>
 
@@ -159,9 +172,9 @@ export default function Diwaniya() {
                   {news.pinned && (
                     <div style={{
                       display: 'flex', gap: '6px', alignItems: 'center',
-                      fontSize: '11px', color: '#C9A84C', marginBottom: '12px',
-                      padding: '6px 10px', background: 'rgba(201,168,76,0.08)',
-                      borderRadius: '8px', border: '1px solid rgba(201,168,76,0.15)',
+                      fontSize: '11px', color: 'var(--nasab-gold)', marginBottom: '12px',
+                      padding: '6px 10px', background: 'rgba(var(--nasab-gold-rgb), 0.08)',
+                      borderRadius: '8px', border: '1px solid rgba(var(--nasab-gold-rgb), 0.15)',
                     }}>
                       📌 <span>منشور مثبت من المجلس</span>
                     </div>
@@ -180,9 +193,9 @@ export default function Diwaniya() {
                       <div>
                         <div style={{ fontSize: '14px', fontWeight: '700', color: '#FAFAF8', fontFamily: 'Tajawal, sans-serif' }}>{news.author}</div>
                         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '2px' }}>
-                          <span style={{ fontSize: '11px', color: '#6B6460' }}>{news.authorRole}</span>
+                          <span style={{ fontSize: '11px', color: '#9A928A' }}>{news.authorRole}</span>
                           <span style={{ color: '#3A3530', fontSize: '10px' }}>•</span>
-                          <span style={{ fontSize: '11px', color: '#6B6460' }}>{news.time}</span>
+                          <span style={{ fontSize: '11px', color: '#9A928A' }}>{news.time}</span>
                         </div>
                       </div>
                     </div>
@@ -226,11 +239,11 @@ export default function Diwaniya() {
                             cursor: 'pointer', fontSize: '13px', color: '#E8E2D9',
                             transition: 'all 0.2s ease',
                           }}
-                          onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.background = 'rgba(201,168,76,0.1)'}
+                          onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.background = 'rgba(var(--nasab-gold-rgb), 0.1)'}
                           onMouseLeave={e => (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.04)'}
                         >
                           {r.icon}
-                          <span style={{ fontSize: '12px', color: '#6B6460' }}>
+                          <span style={{ fontSize: '12px', color: '#9A928A' }}>
                             {r.base + (reactions[news.id]?.[r.type] || 0)}
                           </span>
                         </button>
@@ -238,11 +251,43 @@ export default function Diwaniya() {
                     </div>
                     <button style={{
                       background: 'none', border: 'none', cursor: 'pointer',
-                      color: '#6B6460', fontSize: '12px', display: 'flex', gap: '6px', alignItems: 'center',
+                      color: '#9A928A', fontSize: '12px', display: 'flex', gap: '6px', alignItems: 'center',
                     }}>💬 <span>تعليق</span></button>
                   </div>
                 </div>
               ))}
+
+              {familyNews.filter(n => feedFilter === 'all' || n.type === feedFilter).length === 0 && (
+                <div className="glass-card" style={{ padding: '32px', textAlign: 'center', color: '#9A928A', fontSize: '13px' }}>
+                  لا توجد منشورات في هذا التصنيف بعد
+                </div>
+              )}
+
+              {/* Post detail modal */}
+              {selectedPost && (
+                <div role="dialog" aria-modal="true" onClick={() => setSelectedPost(null)}
+                  style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+                  <div className="glass-card" onClick={e => e.stopPropagation()}
+                    style={{ width: 'min(560px, 100%)', maxHeight: '88vh', overflowY: 'auto', padding: '24px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                      <div>
+                        <div style={{ fontSize: '15px', fontWeight: 700, color: '#FAFAF8', fontFamily: 'Tajawal, sans-serif' }}>{selectedPost.author}</div>
+                        <div style={{ fontSize: '11px', color: '#9A928A' }}>{selectedPost.authorRole} • {selectedPost.time}</div>
+                      </div>
+                      <span className="badge" style={{ background: `${typeColors[selectedPost.type]}15`, color: typeColors[selectedPost.type], border: `1px solid ${typeColors[selectedPost.type]}30` }}>
+                        {typeLabels[selectedPost.type]}
+                      </span>
+                    </div>
+                    <p style={{ fontSize: '14px', color: '#E8E2D9', lineHeight: 1.9, fontFamily: 'IBM Plex Sans Arabic, sans-serif', marginBottom: '16px' }}>{selectedPost.content}</p>
+                    <div style={{ display: 'flex', gap: '14px', fontSize: '13px', color: '#E8E2D9', marginBottom: '18px' }}>
+                      <span>❤️ {selectedPost.reactions.heart + (reactions[selectedPost.id]?.heart || 0)}</span>
+                      <span>👏 {selectedPost.reactions.clap + (reactions[selectedPost.id]?.clap || 0)}</span>
+                      <span>🤲 {selectedPost.reactions.prayer + (reactions[selectedPost.id]?.prayer || 0)}</span>
+                    </div>
+                    <button className="btn-ghost" onClick={() => setSelectedPost(null)} style={{ padding: '8px 24px', fontSize: '13px' }}>✕ إغلاق</button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -251,16 +296,16 @@ export default function Diwaniya() {
             <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                 <div>
-                  <div style={{ fontSize: '18px', fontWeight: '700', color: '#C9A84C', fontFamily: 'Tajawal, sans-serif' }}>📸 ألبوم الذكريات العائلية</div>
-                  <div style={{ fontSize: '12px', color: '#6B6460', marginTop: '2px' }}>مئات الذكريات في مكان واحد</div>
+                  <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--nasab-gold)', fontFamily: 'Tajawal, sans-serif' }}>📸 ألبوم الذكريات العائلية</div>
+                  <div style={{ fontSize: '12px', color: '#9A928A', marginTop: '2px' }}>مئات الذكريات في مكان واحد</div>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
-                  {['كل السنوات', '٢٠٢٤', '٢٠٢٣', '٢٠٢٢'].map((y, i) => (
+                  {['كل السنوات', '2024', '2023', '2022'].map((y, i) => (
                     <button key={i} style={{
                       padding: '7px 14px', borderRadius: '8px', fontSize: '12px', cursor: 'pointer',
-                      background: i === 0 ? 'rgba(201,168,76,0.2)' : 'rgba(255,255,255,0.04)',
-                      border: i === 0 ? '1px solid rgba(201,168,76,0.4)' : '1px solid rgba(255,255,255,0.06)',
-                      color: i === 0 ? '#C9A84C' : '#6B6460',
+                      background: i === 0 ? 'rgba(var(--nasab-gold-rgb), 0.2)' : 'rgba(255,255,255,0.04)',
+                      border: i === 0 ? '1px solid rgba(var(--nasab-gold-rgb), 0.4)' : '1px solid rgba(255,255,255,0.06)',
+                      color: i === 0 ? 'var(--nasab-gold)' : '#9A928A',
                     }}>{y}</button>
                   ))}
                   <button className="btn-primary" style={{ padding: '7px 14px', fontSize: '12px' }}>
@@ -278,7 +323,7 @@ export default function Diwaniya() {
                       breakInside: 'avoid', marginBottom: '16px',
                       borderRadius: '14px', overflow: 'hidden',
                       cursor: 'pointer', position: 'relative',
-                      border: '1px solid rgba(201,168,76,0.12)',
+                      border: '1px solid rgba(var(--nasab-gold-rgb), 0.12)',
                       transition: 'all 0.3s cubic-bezier(0.34,1.56,0.64,1)',
                     }}
                     onMouseEnter={e => {
@@ -306,7 +351,7 @@ export default function Diwaniya() {
                         }}>
                           <div style={{
                             width: '44px', height: '44px',
-                            background: 'rgba(201,168,76,0.9)',
+                            background: 'rgba(var(--nasab-gold-rgb), 0.9)',
                             borderRadius: '50%',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             fontSize: '16px', paddingRight: '2px',
@@ -321,14 +366,14 @@ export default function Diwaniya() {
                     </div>
                     <div style={{ padding: '12px', background: 'rgba(28,25,22,0.95)' }}>
                       <div style={{ fontSize: '13px', fontWeight: '600', color: '#E8E2D9', marginBottom: '4px' }}>{item.title}</div>
-                      <div style={{ fontSize: '11px', color: '#6B6460', marginBottom: '8px' }}>{item.description}</div>
+                      <div style={{ fontSize: '11px', color: '#9A928A', marginBottom: '8px' }}>{item.description}</div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                           {item.tags.map(t => (
                             <span key={t} className="badge badge-gold" style={{ fontSize: '10px', padding: '2px 7px' }}>#{t}</span>
                           ))}
                         </div>
-                        <span style={{ fontSize: '11px', color: '#6B6460' }}>❤️ {item.likes}</span>
+                        <span style={{ fontSize: '11px', color: '#9A928A' }}>❤️ {item.likes}</span>
                       </div>
                     </div>
                   </div>
@@ -342,8 +387,8 @@ export default function Diwaniya() {
             <div style={{ maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                  <div style={{ fontSize: '18px', fontWeight: '700', color: '#C9A84C', fontFamily: 'Tajawal, sans-serif' }}>📡 المجلس المباشر</div>
-                  <div style={{ fontSize: '12px', color: '#6B6460', marginTop: '2px' }}>بث مباشر وأحداث العائلة</div>
+                  <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--nasab-gold)', fontFamily: 'Tajawal, sans-serif' }}>📡 المجلس المباشر</div>
+                  <div style={{ fontSize: '12px', color: '#9A928A', marginTop: '2px' }}>بث مباشر وأحداث العائلة</div>
                 </div>
                 <button className="btn-primary">+ بدء بث جديد</button>
               </div>
@@ -381,25 +426,25 @@ export default function Diwaniya() {
                     <div style={{ width: '220px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                         <span className="live-indicator"><span className="live-dot" />مباشر</span>
-                        <span style={{ fontSize: '12px', color: '#6B6460' }}>👁️ {event.viewers} مشاهد</span>
+                        <span style={{ fontSize: '12px', color: '#9A928A' }}>👁️ {event.viewers} مشاهد</span>
                       </div>
                       <div>
                         <div style={{ fontSize: '14px', fontWeight: '700', color: '#FAFAF8', marginBottom: '4px', fontFamily: 'Tajawal, sans-serif' }}>{event.title}</div>
-                        <div style={{ fontSize: '12px', color: '#6B6460' }}>{event.host}</div>
+                        <div style={{ fontSize: '12px', color: '#9A928A' }}>{event.host}</div>
                       </div>
                       <div className="gold-divider" />
                       <button className="btn-primary" style={{ justifyContent: 'center' }}>▶ انضم الآن</button>
                       <button className="btn-ghost" style={{ justifyContent: 'center', fontSize: '12px' }}>🔔 تذكيرني</button>
 
                       <div style={{ marginTop: 'auto' }}>
-                        <div style={{ fontSize: '12px', color: '#6B6460', marginBottom: '8px' }}>التعليقات المباشرة</div>
+                        <div style={{ fontSize: '12px', color: '#9A928A', marginBottom: '8px' }}>التعليقات المباشرة</div>
                         {[
                           { name: 'سلطان', msg: '🤲 بارك الله فيكم' },
                           { name: 'نورة', msg: '❤️ رائع جداً' },
                           { name: 'أحمد', msg: 'ما شاء الله جميل' },
                         ].map((c, i) => (
                           <div key={i} style={{ fontSize: '12px', color: '#E8E2D9', marginBottom: '4px', fontFamily: 'IBM Plex Sans Arabic, sans-serif' }}>
-                            <span style={{ color: '#C9A84C', fontWeight: '700' }}>{c.name}:</span> {c.msg}
+                            <span style={{ color: 'var(--nasab-gold)', fontWeight: '700' }}>{c.name}:</span> {c.msg}
                           </div>
                         ))}
                       </div>
@@ -410,26 +455,26 @@ export default function Diwaniya() {
 
               {/* Upcoming Events */}
               <div>
-                <div style={{ fontSize: '15px', fontWeight: '700', color: '#C9A84C', marginBottom: '14px', fontFamily: 'Tajawal, sans-serif' }}>📅 الفعاليات القادمة</div>
+                <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--nasab-gold)', marginBottom: '14px', fontFamily: 'Tajawal, sans-serif' }}>📅 الفعاليات القادمة</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '14px' }}>
                   {[
-                    { icon: '🎓', title: 'ندوة: التخطيط المالي للأسرة', date: '٥ مارس ٢٠٢٦', host: 'سارة خالد الأمين', registered: 87 },
-                    { icon: '🏛️', title: 'اجتماع مجلس العائلة الربعي', date: '٧ مارس ٢٠٢٦', host: 'د. خالد عبدالله', registered: 143 },
-                    { icon: '📖', title: 'جلسة القراءة والتراث', date: '١٢ مارس ٢٠٢٦', host: 'عبدالرحمن فيصل', registered: 56 },
-                    { icon: '💼', title: 'منتدى ريادة الأعمال العائلية', date: '١٩ مارس ٢٠٢٦', host: 'عبدالعزيز سلطان', registered: 112 },
+                    { icon: '🎓', title: 'ندوة: التخطيط المالي للأسرة', date: '5 مارس 2026', host: 'سارة خالد الأمين', registered: 87 },
+                    { icon: '🏛️', title: 'اجتماع مجلس العائلة الربعي', date: '7 مارس 2026', host: 'د. خالد عبدالله', registered: 143 },
+                    { icon: '📖', title: 'جلسة القراءة والتراث', date: '12 مارس 2026', host: 'عبدالرحمن فيصل', registered: 56 },
+                    { icon: '💼', title: 'منتدى ريادة الأعمال العائلية', date: '19 مارس 2026', host: 'عبدالعزيز سلطان', registered: 112 },
                   ].map((ev, i) => (
                     <div key={i} className="glass-card" style={{ padding: '16px' }}>
                       <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
                         <div style={{
                           width: '44px', height: '44px', flexShrink: 0,
-                          background: 'rgba(201,168,76,0.12)',
+                          background: 'rgba(var(--nasab-gold-rgb), 0.12)',
                           borderRadius: '12px',
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: '20px', border: '1px solid rgba(201,168,76,0.2)',
+                          fontSize: '20px', border: '1px solid rgba(var(--nasab-gold-rgb), 0.2)',
                         }}>{ev.icon}</div>
                         <div style={{ flex: 1 }}>
                           <div style={{ fontSize: '13px', fontWeight: '700', color: '#FAFAF8', marginBottom: '4px', fontFamily: 'Tajawal, sans-serif' }}>{ev.title}</div>
-                          <div style={{ fontSize: '11px', color: '#6B6460', marginBottom: '6px' }}>📅 {ev.date} • {ev.host}</div>
+                          <div style={{ fontSize: '11px', color: '#9A928A', marginBottom: '6px' }}>📅 {ev.date} • {ev.host}</div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span style={{ fontSize: '11px', color: '#4CAF79' }}>👥 {ev.registered} مسجّل</span>
                             <button className="btn-ghost" style={{ padding: '5px 12px', fontSize: '11px' }}>تسجيل</button>
@@ -448,28 +493,39 @@ export default function Diwaniya() {
             <div style={{ maxWidth: '860px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                  <div style={{ fontSize: '18px', fontWeight: '700', color: '#C9A84C', fontFamily: 'Tajawal, sans-serif' }}>💬 منتدى العائلة</div>
-                  <div style={{ fontSize: '12px', color: '#6B6460', marginTop: '2px' }}>نقاشات خاصة ومثمرة بين أفراد الأسرة</div>
+                  <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--nasab-gold)', fontFamily: 'Tajawal, sans-serif' }}>💬 منتدى العائلة</div>
+                  <div style={{ fontSize: '12px', color: '#9A928A', marginTop: '2px' }}>نقاشات خاصة ومثمرة بين أفراد الأسرة</div>
                 </div>
-                <button className="btn-primary">+ موضوع جديد</button>
+                <button className="btn-primary" onClick={() => setTopicOpen(true)}>+ موضوع جديد</button>
+                {toastNode}
+                <QuickDialog open={topicOpen} title="موضوع جديد في المنتدى"
+                  fields={[
+                    { key: 'title', label: 'عنوان الموضوع', required: true },
+                    { key: 'category', label: 'التصنيف', type: 'select', options: Object.keys(categoryColors), defaultValue: 'التراث' },
+                  ]}
+                  submitLabel="نشر الموضوع" onClose={() => setTopicOpen(false)}
+                  onSubmit={v => {
+                    setThreads(prev => [{ id: `n${Date.now()}`, category: String(v.category), title: String(v.title), replies: 0, views: 0, author: 'خالد الأمين', time: 'الآن', pinned: false }, ...prev]);
+                    setForumCat('الكل'); setTopicOpen(false); toast('تم نشر الموضوع');
+                  }} />
               </div>
 
               {/* Category Pills */}
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 {['الكل', 'التراث', 'الأعمال', 'الشباب', 'المجلس'].map((cat, i) => (
-                  <button key={cat} style={{
+                  <button key={cat} onClick={() => setForumCat(cat)} aria-pressed={forumCat === cat} style={{
                     padding: '6px 14px', borderRadius: '999px', fontSize: '12px', cursor: 'pointer',
-                    background: i === 0 ? 'rgba(201,168,76,0.2)' : `${Object.values(categoryColors)[i - 1] || '#888'}15`,
-                    border: i === 0 ? '1px solid rgba(201,168,76,0.4)' : `1px solid ${Object.values(categoryColors)[i - 1] || '#888'}30`,
-                    color: i === 0 ? '#C9A84C' : Object.values(categoryColors)[i - 1] || '#888',
+                    background: forumCat === cat ? `${(categoryColors[cat] || 'var(--nasab-gold)')}30` : `${Object.values(categoryColors)[i - 1] || '#888'}15`,
+                    border: forumCat === cat ? `1px solid ${categoryColors[cat] || 'var(--nasab-gold)'}` : `1px solid ${Object.values(categoryColors)[i - 1] || '#888'}30`,
+                    color: i === 0 ? 'var(--nasab-gold)' : Object.values(categoryColors)[i - 1] || '#888',
                   }}>{cat}</button>
                 ))}
               </div>
 
-              {forumThreads.map(thread => (
+              {threads.filter(t => forumCat === 'الكل' || t.category === forumCat).map(thread => (
                 <div key={thread.id} className="glass-card" style={{ padding: '18px', cursor: 'pointer' }}
-                  onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(201,168,76,0.4)'}
-                  onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(201,168,76,0.18)'}
+                  onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(var(--nasab-gold-rgb), 0.4)'}
+                  onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(var(--nasab-gold-rgb), 0.18)'}
                 >
                   <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
                     <div style={{
@@ -493,10 +549,10 @@ export default function Diwaniya() {
                       </div>
                       <div style={{ fontSize: '14px', fontWeight: '700', color: '#FAFAF8', marginBottom: '6px', fontFamily: 'Tajawal, sans-serif', lineHeight: 1.4 }}>{thread.title}</div>
                       <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
-                        <span style={{ fontSize: '11px', color: '#6B6460' }}>بقلم {thread.author}</span>
-                        <span style={{ fontSize: '11px', color: '#6B6460' }}>• {thread.time}</span>
+                        <span style={{ fontSize: '11px', color: '#9A928A' }}>بقلم {thread.author}</span>
+                        <span style={{ fontSize: '11px', color: '#9A928A' }}>• {thread.time}</span>
                         <span style={{ fontSize: '11px', color: '#4CAF79' }}>💬 {thread.replies} رد</span>
-                        <span style={{ fontSize: '11px', color: '#6B6460' }}>👁️ {thread.views}</span>
+                        <span style={{ fontSize: '11px', color: '#9A928A' }}>👁️ {thread.views}</span>
                       </div>
                     </div>
                     <div style={{ fontSize: '20px', color: '#3A3530' }}>◀</div>
@@ -512,16 +568,17 @@ export default function Diwaniya() {
       <div style={{
         width: '260px', flexShrink: 0,
         background: 'rgba(22,19,16,0.95)',
-        borderRight: '1px solid rgba(201,168,76,0.1)',
+        borderRight: '1px solid rgba(var(--nasab-gold-rgb), 0.1)',
         padding: '20px 16px',
         overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '18px',
       }}>
         {/* Online Members */}
         <div>
-          <div style={{ fontSize: '13px', fontWeight: '700', color: '#C9A84C', marginBottom: '12px', fontFamily: 'Tajawal, sans-serif' }}>
-            🟢 متصلون الآن ({`١٨`})
+          <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--nasab-gold)', marginBottom: '12px', fontFamily: 'Tajawal, sans-serif' }}>
+            🟢 متصلون الآن (18)
           </div>
-          {['خالد الأمين', 'محمد خالد', 'سارة الأمين', 'يوسف أحمد', 'ريم ناصر', 'عبدالعزيز', 'تركي ناصر'].map((name, i) => (
+          {[...['خالد الأمين', 'محمد خالد', 'سارة الأمين', 'يوسف أحمد', 'ريم ناصر', 'عبدالعزيز', 'تركي ناصر'],
+            ...(showAllOnline ? ['نورة الأمين', 'فيصل محمد', 'لطيفة سلطان', 'أحمد محمد', 'منى أحمد', 'عبدالله إبراهيم', 'هند علي', 'سلطان راشد', 'ريما فيصل', 'ماجد ناصر', 'دانة خالد'] : [])].map((name, i) => (
             <div key={i} style={{ display: 'flex', gap: '8px', alignItems: 'center', padding: '7px 0', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
               <div style={{ position: 'relative' }}>
                 <div style={{
@@ -539,8 +596,8 @@ export default function Diwaniya() {
               <span style={{ fontSize: '12px', color: '#E8E2D9' }}>{name}</span>
             </div>
           ))}
-          <button className="btn-ghost" style={{ width: '100%', justifyContent: 'center', marginTop: '10px', padding: '7px', fontSize: '11px' }}>
-            عرض الكل (١٨)
+          <button className="btn-ghost" onClick={() => setShowAllOnline(v => !v)} style={{ width: '100%', justifyContent: 'center', marginTop: '10px', padding: '7px', fontSize: '11px' }}>
+            {showAllOnline ? 'عرض أقل' : 'عرض الكل (18)'}
           </button>
         </div>
 
@@ -548,19 +605,19 @@ export default function Diwaniya() {
 
         {/* Quick Stats */}
         <div>
-          <div style={{ fontSize: '13px', fontWeight: '700', color: '#C9A84C', marginBottom: '12px', fontFamily: 'Tajawal, sans-serif' }}>📊 إحصائيات الديوانية</div>
+          <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--nasab-gold)', marginBottom: '12px', fontFamily: 'Tajawal, sans-serif' }}>📊 إحصائيات الديوانية</div>
           {[
-            { label: 'منشورات هذا الشهر', value: '٤٧', icon: '📰' },
-            { label: 'صور مرفوعة', value: '١٢٣', icon: '📸' },
-            { label: 'ساعات بث مباشر', value: '٣٨', icon: '📡' },
-            { label: 'مواضيع نشطة', value: '١٩', icon: '💬' },
+            { label: 'منشورات هذا الشهر', value: '47', icon: '📰' },
+            { label: 'صور مرفوعة', value: '123', icon: '📸' },
+            { label: 'ساعات بث مباشر', value: '38', icon: '📡' },
+            { label: 'مواضيع نشطة', value: '19', icon: '💬' },
           ].map((s, i) => (
             <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 0', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                 <span style={{ fontSize: '14px' }}>{s.icon}</span>
                 <span style={{ fontSize: '12px', color: '#E8E2D9' }}>{s.label}</span>
               </div>
-              <span style={{ fontSize: '13px', fontWeight: '700', color: '#C9A84C' }}>{s.value}</span>
+              <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--nasab-gold)' }}>{s.value}</span>
             </div>
           ))}
         </div>
@@ -570,10 +627,10 @@ export default function Diwaniya() {
         {/* Photo lightbox mini */}
         {selectedPhoto && (
           <div>
-            <div style={{ fontSize: '13px', fontWeight: '700', color: '#C9A84C', marginBottom: '10px' }}>معاينة سريعة</div>
+            <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--nasab-gold)', marginBottom: '10px' }}>معاينة سريعة</div>
             <div style={{
               borderRadius: '10px', overflow: 'hidden',
-              border: '1px solid rgba(201,168,76,0.2)',
+              border: '1px solid rgba(var(--nasab-gold-rgb), 0.2)',
             }}>
               <div style={{
                 height: '120px', background: `linear-gradient(135deg, ${selectedPhoto.color}, ${selectedPhoto.color}80)`,
@@ -581,7 +638,7 @@ export default function Diwaniya() {
               }}>{selectedPhoto.type === 'video' ? '🎬' : '🖼️'}</div>
               <div style={{ padding: '10px', background: 'rgba(28,25,22,0.95)' }}>
                 <div style={{ fontSize: '12px', fontWeight: '600', color: '#E8E2D9', marginBottom: '3px' }}>{selectedPhoto.title}</div>
-                <div style={{ fontSize: '11px', color: '#6B6460', marginBottom: '6px' }}>{selectedPhoto.year} • {selectedPhoto.uploader}</div>
+                <div style={{ fontSize: '11px', color: '#9A928A', marginBottom: '6px' }}>{selectedPhoto.year} • {selectedPhoto.uploader}</div>
                 <div style={{ display: 'flex', gap: '6px' }}>
                   <button className="btn-ghost" style={{ flex: 1, justifyContent: 'center', padding: '5px', fontSize: '11px' }}>❤️ {selectedPhoto.likes}</button>
                   <button className="btn-ghost" style={{ flex: 1, justifyContent: 'center', padding: '5px', fontSize: '11px' }}>⬇ تنزيل</button>

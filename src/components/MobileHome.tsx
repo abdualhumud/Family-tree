@@ -65,8 +65,8 @@ export default function MobileHome({ tenant, onTabChange }: MobileHomeProps) {
           {/* Quick Stats Row */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
             {[
-              { icon: '👥', value: tenant.totalMembers.toLocaleString('ar-SA'), label: 'فرد' },
-              { icon: '🌳', value: '٥', label: 'أجيال' },
+              { icon: '👥', value: tenant.totalMembers.toLocaleString('en-US'), label: 'فرد' },
+              { icon: '🌳', value: '5', label: 'أجيال' },
               { icon: '💼', value: familyStats.businesses.toString(), label: 'مشروع' },
             ].map((s, i) => (
               <div key={i} style={{
@@ -103,10 +103,10 @@ export default function MobileHome({ tenant, onTabChange }: MobileHomeProps) {
             <div style={{ flex: 1, textAlign: 'right' }}>
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '3px' }}>
                 <span className="live-indicator" style={{ fontSize: '10px' }}><span className="live-dot" />مباشر الآن</span>
-                <span style={{ fontSize: '10px', color: '#6B6460' }}>👁️ {liveNow.viewers}</span>
+                <span style={{ fontSize: '10px', color: '#9A928A' }}>👁️ {liveNow.viewers}</span>
               </div>
               <div style={{ fontSize: '13px', fontWeight: '700', color: '#FAFAF8', fontFamily: p.fontDisplay }}>{liveNow.title}</div>
-              <div style={{ fontSize: '11px', color: '#6B6460' }}>{liveNow.host}</div>
+              <div style={{ fontSize: '11px', color: '#9A928A' }}>{liveNow.host}</div>
             </div>
             <div style={{ fontSize: '20px', color: p.primary }}>◀</div>
           </button>
@@ -150,7 +150,7 @@ export default function MobileHome({ tenant, onTabChange }: MobileHomeProps) {
             { icon: '🌳', label: 'الشجرة',     tab: 'tree',      color: '#2D6A4F' },
             { icon: '💰', label: 'المبرّة',     tab: 'mabarrah',  color: '#E67E22' },
             { icon: '💼', label: 'الأعمال',     tab: 'ecosystem', color: '#1A3A5C' },
-            { icon: '📜', label: 'التراث',      tab: 'heritage',  color: '#8B6914' },
+            { icon: '📜', label: 'التراث',      tab: 'heritage',  color: 'var(--nasab-gold-deep)' },
           ].map((a, i) => (
             <button key={i} onClick={() => onTabChange(a.tab)} style={{
               display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px',
@@ -230,8 +230,8 @@ export default function MobileHome({ tenant, onTabChange }: MobileHomeProps) {
               }} />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '10px', color: p.textMuted }}>٧٣٪ من الهدف السنوي</span>
-              <span style={{ fontSize: '10px', color: '#e74c3c' }}>٣ طلبات بانتظار الموافقة</span>
+              <span style={{ fontSize: '10px', color: p.textMuted }}>73٪ من الهدف السنوي</span>
+              <span style={{ fontSize: '10px', color: '#e74c3c' }}>3 طلبات بانتظار الموافقة</span>
             </div>
           </div>
         </button>

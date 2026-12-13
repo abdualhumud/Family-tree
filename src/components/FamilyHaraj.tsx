@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { QuickDialog, useToast } from '@/components/ui/QuickDialog';
 
 /* ─────────────────────────────────────────────────────────────────────────────
    FAMILY HARAJ — Private Family Auction Platform
@@ -113,6 +114,8 @@ function Countdown({ endTime, urgent }: { endTime:number; urgent?:boolean }) {
 
 /* ════════════════════════════════════════════════════════════════════════════ */
 export default function FamilyHaraj() {
+  const [auctionOpen, setAuctionOpen] = useState(false);
+  const { toast, toastNode } = useToast();
   const [activeCat,   setActiveCat]   = useState<'all'|'assets'|'collectibles'|'charity'>('all');
   const [showFlow,    setShowFlow]    = useState(false);
   const [selAuction,  setSelAuction]  = useState<Auction | null>(null);
@@ -132,7 +135,7 @@ export default function FamilyHaraj() {
       {/* ── Header ── */}
       <div style={{ padding:'24px 28px 0' }}>
         <div style={{ display:'flex', alignItems:'center', gap:'16px', marginBottom:'20px' }}>
-          <div style={{ width:'52px', height:'52px', borderRadius:'14px', background:'linear-gradient(135deg,#8B6914,#C9A84C)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'26px', boxShadow:'0 0 20px rgba(201,168,76,.3)', flexShrink:0 }}>🔨</div>
+          <div style={{ width:'52px', height:'52px', borderRadius:'14px', background:'linear-gradient(135deg,var(--nasab-gold-deep),var(--nasab-gold))', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'26px', boxShadow:'0 0 20px rgba(var(--nasab-gold-rgb), .3)', flexShrink:0 }}>🔨</div>
           <div>
             <h1 style={{ fontSize:'22px', fontWeight:'900', color:'var(--nasab-gold)', fontFamily:'var(--font-display)', margin:0 }}>الحراج العائلي</h1>
             <p style={{ fontSize:'12px', color:'var(--nasab-pearl)', margin:0 }}>مزادات حصرية لأبناء العائلة · Family Haraj</p>
@@ -145,15 +148,25 @@ export default function FamilyHaraj() {
               </div>
             ))}
           </div>
-          <button className="btn-primary" style={{ padding:'10px 18px', fontSize:'12px', whiteSpace:'nowrap' }}>+ أضف مزاداً</button>
+          <button className="btn-primary" style={{ padding:'10px 18px', fontSize:'12px', whiteSpace:'nowrap' }} onClick={() => setAuctionOpen(true)}>+ أضف مزاداً</button>
+          {toastNode}
+          <QuickDialog open={auctionOpen} title="إضافة مزاد جديد" description="تُراجع إدارة الحراج المزاد قبل إطلاقه للعائلة."
+            fields={[
+              { key: 'title', label: 'اسم القطعة', required: true },
+              { key: 'price', label: 'سعر الافتتاح (ر.س)', type: 'number', required: true },
+              { key: 'days', label: 'مدة المزاد', type: 'select', options: ['يوم واحد', '3 أيام', '7 أيام'], defaultValue: '3 أيام' },
+              { key: 'desc', label: 'الوصف', type: 'textarea' },
+            ]}
+            submitLabel="إرسال للاعتماد" onClose={() => setAuctionOpen(false)}
+            onSubmit={() => { setAuctionOpen(false); toast('تم إرسال المزاد للاعتماد'); }} />
         </div>
 
         {/* Category Tabs */}
-        <div style={{ display:'flex', gap:'8px', borderBottom:'1px solid rgba(201,168,76,.1)', paddingBottom:'0' }}>
+        <div style={{ display:'flex', gap:'8px', borderBottom:'1px solid rgba(var(--nasab-gold-rgb), .1)', paddingBottom:'0' }}>
           {CAT_TABS.map(tab=>(
             <button key={tab.id} onClick={()=>setActiveCat(tab.id)} style={{ padding:'10px 18px', background:'none', borderTop:'none', borderLeft:'none', borderRight:'none', cursor:'pointer', borderBottom: activeCat===tab.id?'2px solid var(--nasab-gold)':'2px solid transparent', color: activeCat===tab.id?'var(--nasab-gold)':'var(--nasab-pearl)', fontSize:'13px', fontWeight:'700', fontFamily:'var(--font-display)', display:'flex', gap:'6px', alignItems:'center', whiteSpace:'nowrap', transition:'all .2s' }}>
               {tab.icon} {tab.label}
-              <span style={{ background: activeCat===tab.id?'rgba(201,168,76,.2)':'rgba(255,255,255,.05)', color: activeCat===tab.id?'var(--nasab-gold)':'var(--nasab-muted)', borderRadius:'999px', padding:'1px 7px', fontSize:'10px' }}>{tab.count}</span>
+              <span style={{ background: activeCat===tab.id?'rgba(var(--nasab-gold-rgb), .2)':'rgba(255,255,255,.05)', color: activeCat===tab.id?'var(--nasab-gold)':'var(--nasab-muted)', borderRadius:'999px', padding:'1px 7px', fontSize:'10px' }}>{tab.count}</span>
             </button>
           ))}
         </div>
@@ -164,7 +177,7 @@ export default function FamilyHaraj() {
         {filtered.map(auction => {
           const urgent = isUrgent(auction.endTime);
           return (
-            <div key={auction.id} style={{ background:'var(--nasab-glass)', borderRadius:'20px', border:`1px solid ${urgent?'rgba(239,68,68,.3)':'rgba(201,168,76,.12)'}`, overflow:'hidden', boxShadow: auction.hot?`0 4px 24px ${auction.catColor}18`:'none' }}>
+            <div key={auction.id} style={{ background:'var(--nasab-glass)', borderRadius:'20px', border:`1px solid ${urgent?'rgba(239,68,68,.3)':'rgba(var(--nasab-gold-rgb), .12)'}`, overflow:'hidden', boxShadow: auction.hot?`0 4px 24px ${auction.catColor}18`:'none' }}>
               {/* Banner */}
               <div style={{ height:'90px', background:`linear-gradient(135deg,${auction.catColor}18,rgba(0,0,0,.4))`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:'44px', position:'relative' }}>
                 {auction.emoji}
@@ -184,7 +197,7 @@ export default function FamilyHaraj() {
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', marginBottom:'12px' }}>
                   <div>
                     <div style={{ fontSize:'10px', color:'var(--nasab-muted)', marginBottom:'2px' }}>أعلى عرض</div>
-                    <div style={{ fontSize:'20px', fontWeight:'900', color:'var(--nasab-gold)', fontFamily:'var(--font-display)' }}>{auction.currentBid.toLocaleString('ar-SA')}</div>
+                    <div style={{ fontSize:'20px', fontWeight:'900', color:'var(--nasab-gold)', fontFamily:'var(--font-display)' }}>{auction.currentBid.toLocaleString('en-US')}</div>
                     <div style={{ fontSize:'10px', color:'var(--nasab-muted)' }}>ريال سعودي</div>
                   </div>
                   <div style={{ textAlign:'center' }}>
@@ -200,10 +213,10 @@ export default function FamilyHaraj() {
                     {auction.bids.slice(0,3).map((bid,i)=>(
                       <div key={i} style={{ display:'flex', justifyContent:'space-between', padding:'7px 12px', borderBottom:i<2?'1px solid rgba(255,255,255,.04)':'none' }}>
                         <div style={{ display:'flex', gap:'8px', alignItems:'center' }}>
-                          <div style={{ width:'22px', height:'22px', borderRadius:'50%', background:i===0?'rgba(201,168,76,.2)':'rgba(255,255,255,.06)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'9px', fontWeight:'800', color:i===0?'var(--nasab-gold)':'var(--nasab-pearl)' }}>{bid.b}</div>
+                          <div style={{ width:'22px', height:'22px', borderRadius:'50%', background:i===0?'rgba(var(--nasab-gold-rgb), .2)':'rgba(255,255,255,.06)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'9px', fontWeight:'800', color:i===0?'var(--nasab-gold)':'var(--nasab-pearl)' }}>{bid.b}</div>
                           <span style={{ fontSize:'11px', color:'var(--nasab-pearl)' }}>{i===0&&'👑 '}{bid.t}</span>
                         </div>
-                        <span style={{ fontSize:'12px', fontWeight:'700', color:i===0?'var(--nasab-gold)':'var(--nasab-pearl)' }}>{bid.a.toLocaleString('ar-SA')} ر.س</span>
+                        <span style={{ fontSize:'12px', fontWeight:'700', color:i===0?'var(--nasab-gold)':'var(--nasab-pearl)' }}>{bid.a.toLocaleString('en-US')} ر.س</span>
                       </div>
                     ))}
                   </div>
@@ -225,10 +238,10 @@ export default function FamilyHaraj() {
       {/* ════════════════════════════════════════════════════════════════════ */}
       {showFlow && selAuction && (
         <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.85)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:999, padding:'20px' }}>
-          <div style={{ background:'#0D0B09', borderRadius:'24px', width:'560px', maxWidth:'100%', border:'1px solid rgba(201,168,76,.25)', boxShadow:'0 0 80px rgba(0,0,0,.9)', overflow:'hidden' }}>
+          <div style={{ background:'#0D0B09', borderRadius:'24px', width:'560px', maxWidth:'100%', border:'1px solid rgba(var(--nasab-gold-rgb), .25)', boxShadow:'0 0 80px rgba(0,0,0,.9)', overflow:'hidden' }}>
 
             {/* Progress Bar */}
-            <div style={{ background:'linear-gradient(135deg,rgba(201,168,76,.1),transparent)', padding:'20px 24px', borderBottom:'1px solid rgba(201,168,76,.1)' }}>
+            <div style={{ background:'linear-gradient(135deg,rgba(var(--nasab-gold-rgb), .1),transparent)', padding:'20px 24px', borderBottom:'1px solid rgba(var(--nasab-gold-rgb), .1)' }}>
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px' }}>
                 <h2 style={{ color:'var(--nasab-gold)', fontFamily:'var(--font-display)', fontSize:'17px', fontWeight:'800', margin:0 }}>رحلة نجاح المزاد 🏆</h2>
                 <button onClick={()=>setShowFlow(false)} style={{ background:'rgba(255,255,255,.06)', border:'none', borderRadius:'8px', width:'30px', height:'30px', cursor:'pointer', color:'#fff', fontSize:'16px' }}>×</button>
@@ -237,7 +250,7 @@ export default function FamilyHaraj() {
                 {FLOW_STEPS.map((step,i)=>(
                   <div key={step.id} style={{ flex:1, display:'flex', alignItems:'center' }}>
                     <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'4px', flex:'none' }}>
-                      <div style={{ width:'32px', height:'32px', borderRadius:'50%', background:i<stepIdx?'#22c55e':i===stepIdx?'var(--nasab-gold)':'rgba(255,255,255,.08)', border:i===stepIdx?'2px solid rgba(201,168,76,.5)':'none', display:'flex', alignItems:'center', justifyContent:'center', fontSize:i<stepIdx?'14px':'16px', boxShadow:i===stepIdx?'0 0 14px rgba(201,168,76,.4)':'none', transition:'all .3s' }}>{i<stepIdx?'✓':step.icon}</div>
+                      <div style={{ width:'32px', height:'32px', borderRadius:'50%', background:i<stepIdx?'#22c55e':i===stepIdx?'var(--nasab-gold)':'rgba(255,255,255,.08)', border:i===stepIdx?'2px solid rgba(var(--nasab-gold-rgb), .5)':'none', display:'flex', alignItems:'center', justifyContent:'center', fontSize:i<stepIdx?'14px':'16px', boxShadow:i===stepIdx?'0 0 14px rgba(var(--nasab-gold-rgb), .4)':'none', transition:'all .3s' }}>{i<stepIdx?'✓':step.icon}</div>
                       <span style={{ fontSize:'9px', color:i===stepIdx?'var(--nasab-gold)':'var(--nasab-muted)', textAlign:'center', whiteSpace:'nowrap' }}>{step.label}</span>
                     </div>
                     {i<FLOW_STEPS.length-1 && <div style={{ flex:1, height:'2px', margin:'0 2px 12px', background:i<stepIdx?'#22c55e':'rgba(255,255,255,.08)', transition:'background .4s' }}/>}
@@ -249,11 +262,11 @@ export default function FamilyHaraj() {
             {/* Step Content */}
             <div style={{ padding:'24px' }}>
               {/* Auction Summary strip */}
-              <div style={{ display:'flex', gap:'12px', alignItems:'center', background:'rgba(201,168,76,.06)', borderRadius:'12px', padding:'12px 14px', marginBottom:'20px' }}>
+              <div style={{ display:'flex', gap:'12px', alignItems:'center', background:'rgba(var(--nasab-gold-rgb), .06)', borderRadius:'12px', padding:'12px 14px', marginBottom:'20px' }}>
                 <span style={{ fontSize:'28px' }}>{selAuction.emoji}</span>
                 <div style={{ flex:1 }}>
                   <div style={{ fontSize:'13px', fontWeight:'700', color:'#fff' }}>{selAuction.title}</div>
-                  <div style={{ fontSize:'11px', color:'var(--nasab-pearl)' }}>أعلى عرض حالي: {selAuction.currentBid.toLocaleString('ar-SA')} ر.س</div>
+                  <div style={{ fontSize:'11px', color:'var(--nasab-pearl)' }}>أعلى عرض حالي: {selAuction.currentBid.toLocaleString('en-US')} ر.س</div>
                 </div>
               </div>
 
@@ -265,8 +278,8 @@ export default function FamilyHaraj() {
                     {[1,3,5,10].map(mult => {
                       const amt = selAuction.currentBid + selAuction.minIncrement*mult;
                       return (
-                        <button key={mult} onClick={()=>setBidAmount(String(amt))} style={{ padding:'10px', borderRadius:'10px', border:`1px solid ${bidAmount===String(amt)?'var(--nasab-gold)':'rgba(255,255,255,.08)'}`, background:bidAmount===String(amt)?'rgba(201,168,76,.15)':'rgba(255,255,255,.04)', color:bidAmount===String(amt)?'var(--nasab-gold)':'var(--nasab-pearl)', fontSize:'13px', fontWeight:'700', cursor:'pointer', fontFamily:'var(--font-body)' }}>
-                          {amt.toLocaleString('ar-SA')} ر.س
+                        <button key={mult} onClick={()=>setBidAmount(String(amt))} style={{ padding:'10px', borderRadius:'10px', border:`1px solid ${bidAmount===String(amt)?'var(--nasab-gold)':'rgba(255,255,255,.08)'}`, background:bidAmount===String(amt)?'rgba(var(--nasab-gold-rgb), .15)':'rgba(255,255,255,.04)', color:bidAmount===String(amt)?'var(--nasab-gold)':'var(--nasab-pearl)', fontSize:'13px', fontWeight:'700', cursor:'pointer', fontFamily:'var(--font-body)' }}>
+                          {amt.toLocaleString('en-US')} ر.س
                         </button>
                       );
                     })}
@@ -276,7 +289,7 @@ export default function FamilyHaraj() {
                     <span style={{ color:'var(--nasab-pearl)', alignSelf:'center', fontSize:'13px', whiteSpace:'nowrap' }}>ر.س</span>
                   </div>
                   <button onClick={()=>setFlowStep('confirm')} disabled={!bidAmount||Number(bidAmount)<=selAuction.currentBid} className="btn-primary" style={{ width:'100%', padding:'13px' }}>
-                    🔨 تأكيد المزايدة بـ {bidAmount?Number(bidAmount).toLocaleString('ar-SA'):'—'} ر.س
+                    🔨 تأكيد المزايدة بـ {bidAmount?Number(bidAmount).toLocaleString('en-US'):'—'} ر.س
                   </button>
                 </div>
               )}
@@ -286,7 +299,7 @@ export default function FamilyHaraj() {
                 <div style={{ textAlign:'center' }}>
                   <div style={{ fontSize:'48px', marginBottom:'12px' }}>✅</div>
                   <h3 style={{ color:'#fff', fontSize:'17px', fontFamily:'var(--font-display)', marginBottom:'8px' }}>تم استلام مزايدتك!</h3>
-                  <p style={{ color:'var(--nasab-pearl)', fontSize:'13px', marginBottom:'20px', lineHeight:1.6 }}>مزايدتك بـ {Number(bidAmount).toLocaleString('ar-SA')} ر.س قيد مراجعة البائع {selAuction.seller}</p>
+                  <p style={{ color:'var(--nasab-pearl)', fontSize:'13px', marginBottom:'20px', lineHeight:1.6 }}>مزايدتك بـ {Number(bidAmount).toLocaleString('en-US')} ر.س قيد مراجعة البائع {selAuction.seller}</p>
                   <div style={{ background:'rgba(34,197,94,.06)', borderRadius:'12px', padding:'14px', border:'1px solid rgba(34,197,94,.15)', marginBottom:'20px', textAlign:'right' }}>
                     {['سيتلقى البائع إشعاراً فورياً','مهلة الرد: 24 ساعة','إذا قبل، تنتقل لمرحلة التعاقد'].map(t=>(
                       <div key={t} style={{ display:'flex', gap:'8px', alignItems:'center', marginBottom:'4px' }}>
@@ -307,8 +320,8 @@ export default function FamilyHaraj() {
                     <div style={{ color:'var(--nasab-gold)', fontWeight:'700', marginBottom:'8px', fontFamily:'var(--font-display)' }}>عقد بيع — منصة الحراج العائلي</div>
                     البائع: {selAuction.seller} · المشتري: عضو العائلة أ.م<br/>
                     المبيع: {selAuction.title}<br/>
-                    المبلغ: {Number(bidAmount||selAuction.currentBid).toLocaleString('ar-SA')} ر.س<br/>
-                    التاريخ: {new Date().toLocaleDateString('ar-SA')}<br/>
+                    المبلغ: {Number(bidAmount||selAuction.currentBid).toLocaleString('en-US')} ر.س<br/>
+                    التاريخ: {new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn')}<br/>
                     <span style={{ color:'rgba(255,255,255,.25)' }}>تخضع هذه الصفقة للوائح المنصة الداخلية...</span>
                   </div>
                   <button onClick={()=>setFlowStep('payment')} className="btn-primary" style={{ width:'100%', padding:'12px' }}>✍️ وقّع بالبصمة الرقمية</button>
@@ -319,8 +332,8 @@ export default function FamilyHaraj() {
               {flowStep==='payment' && (
                 <div>
                   <h3 style={{ color:'#fff', fontSize:'16px', fontFamily:'var(--font-display)', marginBottom:'16px' }}>💳 الدفع عبر محفظة العائلة</h3>
-                  <div style={{ background:'rgba(201,168,76,.06)', borderRadius:'14px', padding:'16px', marginBottom:'14px', border:'1px solid rgba(201,168,76,.15)' }}>
-                    {[{l:'رصيد محفظتك',v:'680,000 ر.س',c:'#22c55e'},{l:'مبلغ الصفقة',v:`${Number(bidAmount||selAuction.currentBid).toLocaleString('ar-SA')} ر.س`,c:'#fff'},{l:'الرصيد بعدها',v:`${(680000-Number(bidAmount||selAuction.currentBid)).toLocaleString('ar-SA')} ر.س`,c:'var(--nasab-gold)'}].map((r,i)=>(
+                  <div style={{ background:'rgba(var(--nasab-gold-rgb), .06)', borderRadius:'14px', padding:'16px', marginBottom:'14px', border:'1px solid rgba(var(--nasab-gold-rgb), .15)' }}>
+                    {[{l:'رصيد محفظتك',v:'680,000 ر.س',c:'#22c55e'},{l:'مبلغ الصفقة',v:`${Number(bidAmount||selAuction.currentBid).toLocaleString('en-US')} ر.س`,c:'#fff'},{l:'الرصيد بعدها',v:`${(680000-Number(bidAmount||selAuction.currentBid)).toLocaleString('en-US')} ر.س`,c:'var(--nasab-gold)'}].map((r,i)=>(
                       <div key={r.l} style={{ display:'flex', justifyContent:'space-between', paddingBottom: i<2?'10px':'0', borderBottom:i<2?'1px solid rgba(255,255,255,.06)':'none', marginBottom:i<2?'10px':'0' }}>
                         <span style={{ fontSize:'13px', color:'var(--nasab-pearl)' }}>{r.l}:</span>
                         <span style={{ fontSize:'14px', fontWeight:'800', color:r.c }}>{r.v}</span>
@@ -329,7 +342,7 @@ export default function FamilyHaraj() {
                   </div>
                   <div style={{ display:'flex', gap:'8px', marginBottom:'12px' }}>
                     {[{l:'محفظة نسب',i:'💰',d:'رصيدك الحالي',active:true},{l:'تحويل بنكي',i:'🏦',d:'1-2 يوم عمل',active:false}].map(m=>(
-                      <button key={m.l} style={{ flex:1, padding:'10px', borderRadius:'10px', border:`1px solid ${m.active?'var(--nasab-gold)':'rgba(255,255,255,.08)'}`, background:m.active?'rgba(201,168,76,.12)':'rgba(255,255,255,.04)', cursor:'pointer', fontFamily:'var(--font-body)' }}>
+                      <button key={m.l} style={{ flex:1, padding:'10px', borderRadius:'10px', border:`1px solid ${m.active?'var(--nasab-gold)':'rgba(255,255,255,.08)'}`, background:m.active?'rgba(var(--nasab-gold-rgb), .12)':'rgba(255,255,255,.04)', cursor:'pointer', fontFamily:'var(--font-body)' }}>
                         <div style={{ fontSize:'18px', marginBottom:'4px' }}>{m.i}</div>
                         <div style={{ fontSize:'12px', fontWeight:'700', color:m.active?'var(--nasab-gold)':'var(--nasab-pearl)' }}>{m.l}</div>
                         <div style={{ fontSize:'10px', color:'var(--nasab-muted)' }}>{m.d}</div>

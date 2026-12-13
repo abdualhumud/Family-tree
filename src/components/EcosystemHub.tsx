@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useTenant } from '@/lib/tenant-context';
+import { QuickDialog, useToast } from '@/components/ui/QuickDialog';
 
 /* ─────────────────────────────────────────────────────────────────────────────
    NASAB — Enhanced Family Business & Economic Hub (EcosystemHub)
@@ -187,6 +189,9 @@ const JOB_TYPES = ['الكل', 'دوام كامل', 'دوام جزئي', 'عن �
 
 /* ═══════════════════════════════════════════════════════════════════════════ */
 export default function EcosystemHub() {
+  const tenant = useTenant();
+  const [jobOpen, setJobOpen] = useState(false);
+  const { toast: showToast, toastNode } = useToast();
   const [activeTab, setActiveTab] = useState<'marketplace' | 'mentorship' | 'investment' | 'jobs'>('marketplace');
   const [marketCat, setMarketCat] = useState('الكل');
   const [jobType, setJobType] = useState('الكل');
@@ -199,12 +204,16 @@ export default function EcosystemHub() {
   const [investAmount, setInvestAmount] = useState('');
   const [applyJobId, setApplyJobId] = useState<number | null>(null);
 
-  const tabs = [
+  const allTabs = [
     { id: 'marketplace', label: 'السوق', icon: '🛍️', count: MARKETPLACE_ITEMS.length },
     { id: 'mentorship',  label: 'الإرشاد', icon: '🌟', count: MENTORS.length },
     { id: 'investment',  label: 'الاستثمار', icon: '💼', count: INVESTMENT_DEALS.filter(d => d.status === 'مفتوح').length },
     { id: 'jobs',        label: 'التوظيف', icon: '💡', count: JOB_LISTINGS.length },
   ] as const;
+  // only the modules included in this family's plan
+  const enabled = { marketplace: tenant.features.marketplace, mentorship: tenant.features.mentorship, investment: tenant.features.investment, jobs: tenant.features.jobboard };
+  const tabs = allTabs.filter(t => enabled[t.id]);
+  if (tabs.length && !tabs.some(t => t.id === activeTab)) setActiveTab(tabs[0].id);
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--nasab-night)', padding: '24px', fontFamily: 'var(--font-body)' }}>
@@ -213,7 +222,7 @@ export default function EcosystemHub() {
       <div style={{ marginBottom: '28px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '6px' }}>
           <div style={{
-            width: '48px', height: '48px', background: 'linear-gradient(135deg, #C9A84C, #F0D060)',
+            width: '48px', height: '48px', background: 'linear-gradient(135deg, var(--nasab-gold), #F0D060)',
             borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px',
           }}>🏛️</div>
           <div>
@@ -226,8 +235,8 @@ export default function EcosystemHub() {
         {/* GDP Ticker */}
         <div style={{
           display: 'flex', gap: '20px', padding: '12px 16px',
-          background: 'rgba(201,168,76,0.08)', borderRadius: '12px',
-          border: '1px solid rgba(201,168,76,0.15)', marginTop: '14px',
+          background: 'rgba(var(--nasab-gold-rgb), 0.08)', borderRadius: '12px',
+          border: '1px solid rgba(var(--nasab-gold-rgb), 0.15)', marginTop: '14px',
           overflowX: 'auto',
         }}>
           {[
@@ -250,13 +259,13 @@ export default function EcosystemHub() {
       </div>
 
       {/* ── Tabs ── */}
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '24px', borderBottom: '1px solid rgba(201,168,76,0.1)', paddingBottom: '0' }}>
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '24px', borderBottom: '1px solid rgba(var(--nasab-gold-rgb), 0.1)', paddingBottom: '0' }}>
         {tabs.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             style={{
-              padding: '10px 16px', background: 'none', border: 'none', cursor: 'pointer',
+              padding: '10px 16px', background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer',
               borderBottom: activeTab === tab.id ? '2px solid var(--nasab-gold)' : '2px solid transparent',
               color: activeTab === tab.id ? 'var(--nasab-gold)' : 'var(--nasab-pearl)',
               fontFamily: 'var(--font-display)', fontWeight: '700', fontSize: '13px',
@@ -293,7 +302,7 @@ export default function EcosystemHub() {
               ))}
               <div style={{ marginRight: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <button style={{
-                  padding: '7px 16px', borderRadius: '999px', border: '1px dashed rgba(201,168,76,0.4)',
+                  padding: '7px 16px', borderRadius: '999px', border: '1px dashed rgba(var(--nasab-gold-rgb), 0.4)',
                   background: 'none', color: 'var(--nasab-gold)', cursor: 'pointer',
                   fontSize: '12px', fontFamily: 'var(--font-body)',
                 }}>+ أضف منتجك</button>
@@ -310,14 +319,14 @@ export default function EcosystemHub() {
                     background: 'var(--nasab-glass)', borderRadius: '16px',
                     border: selectedItem?.id === item.id
                       ? '1px solid var(--nasab-gold)'
-                      : '1px solid rgba(201,168,76,0.12)',
+                      : '1px solid rgba(var(--nasab-gold-rgb), 0.12)',
                     padding: '0', overflow: 'hidden', cursor: 'pointer',
-                    transition: 'all 0.2s', boxShadow: selectedItem?.id === item.id ? '0 0 24px rgba(201,168,76,0.15)' : 'none',
+                    transition: 'all 0.2s', boxShadow: selectedItem?.id === item.id ? '0 0 24px rgba(var(--nasab-gold-rgb), 0.15)' : 'none',
                   }}
                 >
                   {/* Image Banner */}
                   <div style={{
-                    height: '100px', background: 'linear-gradient(135deg, rgba(201,168,76,0.15), rgba(0,0,0,0.3))',
+                    height: '100px', background: 'linear-gradient(135deg, rgba(var(--nasab-gold-rgb), 0.15), rgba(0,0,0,0.3))',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '48px',
                     position: 'relative',
                   }}>
@@ -325,7 +334,7 @@ export default function EcosystemHub() {
                     {item.familyOnly && (
                       <span style={{
                         position: 'absolute', top: '8px', right: '8px',
-                        background: 'rgba(201,168,76,0.9)', color: '#000',
+                        background: 'rgba(var(--nasab-gold-rgb), 0.9)', color: '#000',
                         padding: '2px 8px', borderRadius: '999px', fontSize: '9px', fontWeight: '800',
                       }}>حصري للعائلة 🔒</span>
                     )}
@@ -350,11 +359,11 @@ export default function EcosystemHub() {
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <div>
                         <span style={{ fontSize: '16px', fontWeight: '800', color: 'var(--nasab-gold)' }}>
-                          {item.price.toLocaleString('ar-SA')} ر.س
+                          {item.price.toLocaleString('en-US')} ر.س
                         </span>
                         {item.originalPrice > item.price && (
                           <span style={{ fontSize: '11px', color: 'var(--nasab-muted)', textDecoration: 'line-through', marginRight: '6px' }}>
-                            {item.originalPrice.toLocaleString('ar-SA')}
+                            {item.originalPrice.toLocaleString('en-US')}
                           </span>
                         )}
                       </div>
@@ -372,7 +381,7 @@ export default function EcosystemHub() {
           {selectedItem && (
             <div style={{
               background: 'var(--nasab-glass)', borderRadius: '20px',
-              border: '1px solid rgba(201,168,76,0.2)', padding: '20px',
+              border: '1px solid rgba(var(--nasab-gold-rgb), 0.2)', padding: '20px',
               position: 'sticky', top: '20px', height: 'fit-content',
             }}>
               {/* Header */}
@@ -396,7 +405,7 @@ export default function EcosystemHub() {
               }}>
                 <div style={{
                   width: '36px', height: '36px', borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #C9A84C, #F0D060)',
+                  background: 'linear-gradient(135deg, var(--nasab-gold), #F0D060)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontWeight: '800', color: '#000', fontSize: '14px',
                 }}>{selectedItem.avatar}</div>
@@ -416,21 +425,21 @@ export default function EcosystemHub() {
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '20px' }}>
                 {selectedItem.tags.map(tag => (
                   <span key={tag} style={{
-                    background: 'rgba(201,168,76,0.12)', color: 'var(--nasab-gold)',
-                    border: '1px solid rgba(201,168,76,0.2)', borderRadius: '999px',
+                    background: 'rgba(var(--nasab-gold-rgb), 0.12)', color: 'var(--nasab-gold)',
+                    border: '1px solid rgba(var(--nasab-gold-rgb), 0.2)', borderRadius: '999px',
                     padding: '3px 10px', fontSize: '11px',
                   }}>{tag}</span>
                 ))}
               </div>
               {/* Price & CTA */}
-              <div style={{ borderTop: '1px solid rgba(201,168,76,0.1)', paddingTop: '16px' }}>
+              <div style={{ borderTop: '1px solid rgba(var(--nasab-gold-rgb), 0.1)', paddingTop: '16px' }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', marginBottom: '14px' }}>
                   <span style={{ fontSize: '24px', fontWeight: '800', color: 'var(--nasab-gold)', fontFamily: 'var(--font-display)' }}>
-                    {selectedItem.price.toLocaleString('ar-SA')} ر.س
+                    {selectedItem.price.toLocaleString('en-US')} ر.س
                   </span>
                   {selectedItem.originalPrice > selectedItem.price && (
                     <span style={{ fontSize: '14px', color: 'var(--nasab-muted)', textDecoration: 'line-through' }}>
-                      {selectedItem.originalPrice.toLocaleString('ar-SA')}
+                      {selectedItem.originalPrice.toLocaleString('en-US')}
                     </span>
                   )}
                 </div>
@@ -455,9 +464,9 @@ export default function EcosystemHub() {
           <div>
             {/* Banner */}
             <div style={{
-              background: 'linear-gradient(135deg, rgba(201,168,76,0.12), rgba(0,0,0,0))',
+              background: 'linear-gradient(135deg, rgba(var(--nasab-gold-rgb), 0.12), rgba(0,0,0,0))',
               borderRadius: '16px', padding: '20px 24px', marginBottom: '24px',
-              border: '1px solid rgba(201,168,76,0.15)', display: 'flex', gap: '20px', alignItems: 'center',
+              border: '1px solid rgba(var(--nasab-gold-rgb), 0.15)', display: 'flex', gap: '20px', alignItems: 'center',
             }}>
               <div style={{ fontSize: '40px' }}>🌟</div>
               <div>
@@ -481,9 +490,9 @@ export default function EcosystemHub() {
                   onClick={() => setSelectedMentor(selectedMentor?.id === mentor.id ? null : mentor)}
                   style={{
                     background: 'var(--nasab-glass)', borderRadius: '18px', padding: '20px',
-                    border: selectedMentor?.id === mentor.id ? '1px solid var(--nasab-gold)' : '1px solid rgba(201,168,76,0.12)',
+                    border: selectedMentor?.id === mentor.id ? '1px solid var(--nasab-gold)' : '1px solid rgba(var(--nasab-gold-rgb), 0.12)',
                     cursor: 'pointer', transition: 'all 0.2s',
-                    boxShadow: selectedMentor?.id === mentor.id ? '0 0 24px rgba(201,168,76,0.15)' : 'none',
+                    boxShadow: selectedMentor?.id === mentor.id ? '0 0 24px rgba(var(--nasab-gold-rgb), 0.15)' : 'none',
                   }}
                 >
                   {/* Top */}
@@ -491,10 +500,10 @@ export default function EcosystemHub() {
                     <div style={{ position: 'relative' }}>
                       <div style={{
                         width: '52px', height: '52px', borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #C9A84C, #F0D060)',
+                        background: 'linear-gradient(135deg, var(--nasab-gold), #F0D060)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         fontWeight: '800', fontSize: '20px', color: '#000',
-                        boxShadow: mentor.available ? '0 0 14px rgba(201,168,76,0.4)' : 'none',
+                        boxShadow: mentor.available ? '0 0 14px rgba(var(--nasab-gold-rgb), 0.4)' : 'none',
                       }}>{mentor.avatar}</div>
                       <span style={{
                         position: 'absolute', bottom: '0', left: '0',
@@ -519,8 +528,8 @@ export default function EcosystemHub() {
                   {mentor.tags.map(tag => (
                     <span key={tag} style={{
                       display: 'inline-block', marginBottom: '8px', marginLeft: '4px',
-                      background: 'rgba(201,168,76,0.1)', color: 'var(--nasab-gold)',
-                      border: '1px solid rgba(201,168,76,0.2)', borderRadius: '999px',
+                      background: 'rgba(var(--nasab-gold-rgb), 0.1)', color: 'var(--nasab-gold)',
+                      border: '1px solid rgba(var(--nasab-gold-rgb), 0.2)', borderRadius: '999px',
                       padding: '2px 9px', fontSize: '10px', fontWeight: '700',
                     }}>{tag}</span>
                   ))}
@@ -548,7 +557,7 @@ export default function EcosystemHub() {
                     <button
                       onClick={e => { e.stopPropagation(); setSelectedMentor(mentor); setShowBookingModal(true); }}
                       style={{
-                        background: mentor.available ? 'rgba(201,168,76,0.15)' : 'rgba(255,255,255,0.05)',
+                        background: mentor.available ? 'rgba(var(--nasab-gold-rgb), 0.15)' : 'rgba(255,255,255,0.05)',
                         border: 'none', borderRadius: '8px', padding: '6px 12px',
                         color: mentor.available ? 'var(--nasab-gold)' : 'var(--nasab-muted)',
                         fontSize: '11px', fontWeight: '700', cursor: mentor.available ? 'pointer' : 'default',
@@ -567,7 +576,7 @@ export default function EcosystemHub() {
           {selectedMentor && (
             <div style={{
               background: 'var(--nasab-glass)', borderRadius: '20px',
-              border: '1px solid rgba(201,168,76,0.2)', padding: '22px',
+              border: '1px solid rgba(var(--nasab-gold-rgb), 0.2)', padding: '22px',
               position: 'sticky', top: '20px', height: 'fit-content',
             }}>
               <button onClick={() => setSelectedMentor(null)} style={{
@@ -577,10 +586,10 @@ export default function EcosystemHub() {
               <div style={{ textAlign: 'center', marginBottom: '20px' }}>
                 <div style={{
                   width: '72px', height: '72px', borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #C9A84C, #F0D060)',
+                  background: 'linear-gradient(135deg, var(--nasab-gold), #F0D060)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontWeight: '800', fontSize: '28px', color: '#000',
-                  margin: '0 auto 12px', boxShadow: '0 0 20px rgba(201,168,76,0.3)',
+                  margin: '0 auto 12px', boxShadow: '0 0 20px rgba(var(--nasab-gold-rgb), 0.3)',
                 }}>{selectedMentor.avatar}</div>
                 <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#fff', fontFamily: 'var(--font-display)', margin: '0 0 4px' }}>
                   {selectedMentor.name}
@@ -591,7 +600,7 @@ export default function EcosystemHub() {
                 </div>
               </div>
 
-              <p style={{ fontSize: '13px', color: 'var(--nasab-pearl)', lineHeight: 1.7, marginBottom: '16px', borderBottom: '1px solid rgba(201,168,76,0.1)', paddingBottom: '16px' }}>
+              <p style={{ fontSize: '13px', color: 'var(--nasab-pearl)', lineHeight: 1.7, marginBottom: '16px', borderBottom: '1px solid rgba(var(--nasab-gold-rgb), 0.1)', paddingBottom: '16px' }}>
                 {selectedMentor.bio}
               </p>
 
@@ -600,8 +609,8 @@ export default function EcosystemHub() {
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                   {selectedMentor.expertise.map(exp => (
                     <span key={exp} style={{
-                      background: 'rgba(201,168,76,0.1)', color: 'var(--nasab-gold)',
-                      border: '1px solid rgba(201,168,76,0.2)', borderRadius: '8px',
+                      background: 'rgba(var(--nasab-gold-rgb), 0.1)', color: 'var(--nasab-gold)',
+                      border: '1px solid rgba(var(--nasab-gold-rgb), 0.2)', borderRadius: '8px',
                       padding: '4px 10px', fontSize: '11px',
                     }}>{exp}</span>
                   ))}
@@ -609,7 +618,7 @@ export default function EcosystemHub() {
               </div>
 
               <div style={{
-                background: 'rgba(201,168,76,0.06)', borderRadius: '12px', padding: '14px',
+                background: 'rgba(var(--nasab-gold-rgb), 0.06)', borderRadius: '12px', padding: '14px',
                 marginBottom: '18px',
               }}>
                 <div style={{ fontSize: '11px', color: 'var(--nasab-muted)', marginBottom: '6px' }}>أقرب موعد متاح</div>
@@ -641,9 +650,9 @@ export default function EcosystemHub() {
           <div>
             {/* Stats Banner */}
             <div style={{
-              background: 'linear-gradient(135deg, rgba(201,168,76,0.1), rgba(0,0,0,0))',
+              background: 'linear-gradient(135deg, rgba(var(--nasab-gold-rgb), 0.1), rgba(0,0,0,0))',
               borderRadius: '16px', padding: '18px 24px', marginBottom: '24px',
-              border: '1px solid rgba(201,168,76,0.15)',
+              border: '1px solid rgba(var(--nasab-gold-rgb), 0.15)',
               display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px',
             }}>
               <div style={{ textAlign: 'center' }}>
@@ -652,7 +661,7 @@ export default function EcosystemHub() {
                 </div>
                 <div style={{ fontSize: '11px', color: 'var(--nasab-pearl)' }}>صفقات مفتوحة</div>
               </div>
-              <div style={{ textAlign: 'center', borderRight: '1px solid rgba(201,168,76,0.1)', borderLeft: '1px solid rgba(201,168,76,0.1)' }}>
+              <div style={{ textAlign: 'center', borderRight: '1px solid rgba(var(--nasab-gold-rgb), 0.1)', borderLeft: '1px solid rgba(var(--nasab-gold-rgb), 0.1)' }}>
                 <div style={{ fontSize: '22px', fontWeight: '800', color: '#22c55e', fontFamily: 'var(--font-display)' }}>
                   {(INVESTMENT_DEALS.reduce((s, d) => s + d.raised, 0) / 1000000).toFixed(1)}م
                 </div>
@@ -676,9 +685,9 @@ export default function EcosystemHub() {
                     onClick={() => setSelectedDeal(selectedDeal?.id === deal.id ? null : deal)}
                     style={{
                       background: 'var(--nasab-glass)', borderRadius: '18px',
-                      border: selectedDeal?.id === deal.id ? '1px solid var(--nasab-gold)' : '1px solid rgba(201,168,76,0.12)',
+                      border: selectedDeal?.id === deal.id ? '1px solid var(--nasab-gold)' : '1px solid rgba(var(--nasab-gold-rgb), 0.12)',
                       padding: '20px', cursor: 'pointer', transition: 'all 0.2s',
-                      boxShadow: selectedDeal?.id === deal.id ? '0 0 20px rgba(201,168,76,0.12)' : 'none',
+                      boxShadow: selectedDeal?.id === deal.id ? '0 0 20px rgba(var(--nasab-gold-rgb), 0.12)' : 'none',
                     }}
                   >
                     <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
@@ -689,9 +698,9 @@ export default function EcosystemHub() {
                             {deal.title}
                           </span>
                           <span style={{
-                            background: deal.status === 'مفتوح' ? 'rgba(34,197,94,0.15)' : 'rgba(201,168,76,0.15)',
+                            background: deal.status === 'مفتوح' ? 'rgba(34,197,94,0.15)' : 'rgba(var(--nasab-gold-rgb), 0.15)',
                             color: deal.status === 'مفتوح' ? '#22c55e' : 'var(--nasab-gold)',
-                            border: `1px solid ${deal.status === 'مفتوح' ? 'rgba(34,197,94,0.3)' : 'rgba(201,168,76,0.3)'}`,
+                            border: `1px solid ${deal.status === 'مفتوح' ? 'rgba(34,197,94,0.3)' : 'rgba(var(--nasab-gold-rgb), 0.3)'}`,
                             padding: '2px 8px', borderRadius: '999px', fontSize: '10px', fontWeight: '800',
                           }}>{deal.status}</span>
                         </div>
@@ -703,13 +712,13 @@ export default function EcosystemHub() {
                         <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: '999px', height: '8px', marginBottom: '8px', overflow: 'hidden' }}>
                           <div style={{
                             width: `${pct}%`, height: '100%', borderRadius: '999px',
-                            background: pct >= 100 ? '#22c55e' : 'linear-gradient(90deg, #C9A84C, #F0D060)',
+                            background: pct >= 100 ? '#22c55e' : 'linear-gradient(90deg, var(--nasab-gold), #F0D060)',
                             transition: 'width 0.6s ease',
                           }} />
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <span style={{ fontSize: '13px', color: '#fff', fontWeight: '700' }}>
-                            {deal.raised.toLocaleString('ar-SA')} ر.س <span style={{ color: 'var(--nasab-muted)', fontWeight: '400' }}>من {deal.target.toLocaleString('ar-SA')}</span>
+                            {deal.raised.toLocaleString('en-US')} ر.س <span style={{ color: 'var(--nasab-muted)', fontWeight: '400' }}>من {deal.target.toLocaleString('en-US')}</span>
                           </span>
                           <div style={{ display: 'flex', gap: '12px', fontSize: '11px', color: 'var(--nasab-pearl)' }}>
                             <span>👥 {deal.investors} مستثمر</span>
@@ -731,7 +740,7 @@ export default function EcosystemHub() {
           {selectedDeal && (
             <div style={{
               background: 'var(--nasab-glass)', borderRadius: '20px',
-              border: '1px solid rgba(201,168,76,0.2)', padding: '22px',
+              border: '1px solid rgba(var(--nasab-gold-rgb), 0.2)', padding: '22px',
               position: 'sticky', top: '20px', height: 'fit-content',
             }}>
               <button onClick={() => setSelectedDeal(null)} style={{
@@ -750,7 +759,7 @@ export default function EcosystemHub() {
               {/* Metrics Grid */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '18px' }}>
                 {[
-                  { label: 'الهدف', value: `${(selectedDeal.target / 1000).toLocaleString('ar-SA')}k ر.س` },
+                  { label: 'الهدف', value: `${(selectedDeal.target / 1000).toLocaleString('en-US')}k ر.س` },
                   { label: 'الحد الأدنى', value: `${(selectedDeal.minInvestment / 1000).toFixed(0)}k ر.س` },
                   { label: 'العائد المتوقع', value: selectedDeal.returnRate },
                   { label: 'المدة', value: selectedDeal.duration },
@@ -783,7 +792,7 @@ export default function EcosystemHub() {
               {/* Risk */}
               <div style={{
                 display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px',
-                background: 'rgba(201,168,76,0.06)', borderRadius: '10px', marginBottom: '18px',
+                background: 'rgba(var(--nasab-gold-rgb), 0.06)', borderRadius: '10px', marginBottom: '18px',
               }}>
                 <span style={{ fontSize: '12px', color: 'var(--nasab-muted)' }}>مستوى المخاطرة:</span>
                 <span style={{
@@ -799,7 +808,7 @@ export default function EcosystemHub() {
                       type="number"
                       value={investAmount}
                       onChange={e => setInvestAmount(e.target.value)}
-                      placeholder={`الحد الأدنى ${selectedDeal.minInvestment.toLocaleString('ar-SA')}`}
+                      placeholder={`الحد الأدنى ${selectedDeal.minInvestment.toLocaleString('en-US')}`}
                       className="nasab-input"
                       style={{ flex: 1 }}
                     />
@@ -851,7 +860,17 @@ export default function EcosystemHub() {
                 border: '1px solid rgba(96,165,250,0.3)', borderRadius: '10px',
                 color: '#60a5fa', cursor: 'pointer', fontSize: '13px', fontWeight: '700',
                 fontFamily: 'var(--font-body)', whiteSpace: 'nowrap',
-              }}>+ أضف وظيفة</button>
+              }} onClick={() => setJobOpen(true)}>+ أضف وظيفة</button>
+              {toastNode}
+              <QuickDialog open={jobOpen} title="إضافة وظيفة شاغرة" description="ستظهر الوظيفة لأفراد العائلة بعد اعتماد المشرف."
+                fields={[
+                  { key: 'title', label: 'المسمى الوظيفي', required: true },
+                  { key: 'company', label: 'الجهة', required: true },
+                  { key: 'city', label: 'المدينة' },
+                  { key: 'urgent', label: 'توظيف عاجل', type: 'checkbox' },
+                ]}
+                submitLabel="نشر الوظيفة" onClose={() => setJobOpen(false)}
+                onSubmit={() => { setJobOpen(false); showToast('تم إرسال الوظيفة للمراجعة'); }} />
             </div>
 
             {/* Type Filters */}
@@ -876,7 +895,7 @@ export default function EcosystemHub() {
                     onClick={() => setSelectedJob(selectedJob?.id === job.id ? null : job)}
                     style={{
                       background: 'var(--nasab-glass)', borderRadius: '16px',
-                      border: selectedJob?.id === job.id ? '1px solid #60a5fa' : '1px solid rgba(201,168,76,0.12)',
+                      border: selectedJob?.id === job.id ? '1px solid #60a5fa' : '1px solid rgba(var(--nasab-gold-rgb), 0.12)',
                       padding: '18px', cursor: 'pointer', transition: 'all 0.2s',
                     }}
                   >
@@ -902,8 +921,8 @@ export default function EcosystemHub() {
                           )}
                           {job.familyPriority && (
                             <span style={{
-                              background: 'rgba(201,168,76,0.12)', color: 'var(--nasab-gold)',
-                              border: '1px solid rgba(201,168,76,0.2)',
+                              background: 'rgba(var(--nasab-gold-rgb), 0.12)', color: 'var(--nasab-gold)',
+                              border: '1px solid rgba(var(--nasab-gold-rgb), 0.2)',
                               padding: '1px 7px', borderRadius: '999px', fontSize: '10px', fontWeight: '800',
                             }}>أولوية العائلة ⭐</span>
                           )}
@@ -1052,7 +1071,7 @@ export default function EcosystemHub() {
         }} onClick={() => setShowBookingModal(false)}>
           <div style={{
             background: '#0d1117', borderRadius: '20px', padding: '28px', width: '420px', maxWidth: '90vw',
-            border: '1px solid rgba(201,168,76,0.25)', boxShadow: '0 0 60px rgba(0,0,0,0.8)',
+            border: '1px solid rgba(var(--nasab-gold-rgb), 0.25)', boxShadow: '0 0 60px rgba(0,0,0,0.8)',
           }} onClick={e => e.stopPropagation()}>
             <h2 style={{ color: 'var(--nasab-gold)', fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: '800', marginBottom: '8px' }}>
               احجز جلسة إرشادية
@@ -1092,7 +1111,7 @@ export default function EcosystemHub() {
         }} onClick={() => setShowInvestModal(false)}>
           <div style={{
             background: '#0d1117', borderRadius: '20px', padding: '28px', width: '420px', maxWidth: '90vw',
-            border: '1px solid rgba(201,168,76,0.25)', boxShadow: '0 0 60px rgba(0,0,0,0.8)',
+            border: '1px solid rgba(var(--nasab-gold-rgb), 0.25)', boxShadow: '0 0 60px rgba(0,0,0,0.8)',
           }} onClick={e => e.stopPropagation()}>
             <div style={{ textAlign: 'center', marginBottom: '20px' }}>
               <div style={{ fontSize: '40px', marginBottom: '10px' }}>{selectedDeal.category_icon}</div>
@@ -1102,10 +1121,10 @@ export default function EcosystemHub() {
               <p style={{ color: 'var(--nasab-pearl)', fontSize: '13px', margin: 0 }}>{selectedDeal.title}</p>
             </div>
 
-            <div style={{ background: 'rgba(201,168,76,0.06)', borderRadius: '14px', padding: '16px', marginBottom: '20px' }}>
+            <div style={{ background: 'rgba(var(--nasab-gold-rgb), 0.06)', borderRadius: '14px', padding: '16px', marginBottom: '20px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 {[
-                  { label: 'مبلغ الاستثمار', value: `${Number(investAmount || selectedDeal.minInvestment).toLocaleString('ar-SA')} ر.س` },
+                  { label: 'مبلغ الاستثمار', value: `${Number(investAmount || selectedDeal.minInvestment).toLocaleString('en-US')} ر.س` },
                   { label: 'العائد المتوقع', value: selectedDeal.returnRate },
                   { label: 'مدة الاستثمار', value: selectedDeal.duration },
                   { label: 'مستوى المخاطرة', value: selectedDeal.risk },

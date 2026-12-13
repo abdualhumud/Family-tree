@@ -1,15 +1,16 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { useToast } from '@/components/ui/QuickDialog';
 
 /* ── Existing heritage data ─────────────────────────────────────────────── */
 const artifacts = [
-  { id: 'h1', title: 'قصيدة الجد إبراهيم', type: 'document', year: '١٩٢٠', desc: 'قصيدة بخط اليد تمجّد الوطن والقبيلة', icon: '📜', color: '#3D2B1F', rarity: 'نادر جداً' },
-  { id: 'h2', title: 'صورة العائلة الأولى', type: 'photo', year: '١٩٣٥', desc: 'أقدم صورة موجودة للعائلة في الرياض', icon: '📷', color: '#2D1F3D', rarity: 'نادر' },
-  { id: 'h3', title: 'تسجيل صوتي للجد عبدالله', type: 'audio', year: '١٩٦٢', desc: 'تسجيل نادر يحكي فيه عن تاريخ العائلة', icon: '🎙️', color: '#1F3D2B', rarity: 'نادر جداً' },
-  { id: 'h4', title: 'وثيقة تأسيس الصندوق', type: 'document', year: '١٩٧٨', desc: 'الوثيقة الأصلية لتأسيس صندوق العائلة', icon: '📋', color: '#3D3B1F', rarity: 'تاريخي' },
-  { id: 'h5', title: 'خريطة أراضي العائلة', type: 'map', year: '١٩٥٥', desc: 'خريطة مرسومة يدوياً لأراضي الأجداد', icon: '🗺️', color: '#1F2D3D', rarity: 'نادر' },
-  { id: 'h6', title: 'مخطوطة الأنساب', type: 'manuscript', year: '١٩٠٠', desc: 'مخطوطة تعود لمطلع القرن تحتوي على شجرة العائلة', icon: '📖', color: '#2B1F3D', rarity: 'نادر جداً' },
+  { id: 'h1', title: 'قصيدة الجد إبراهيم', type: 'document', year: '1920', desc: 'قصيدة بخط اليد تمجّد الوطن والقبيلة', icon: '📜', color: '#3D2B1F', rarity: 'نادر جداً' },
+  { id: 'h2', title: 'صورة العائلة الأولى', type: 'photo', year: '1935', desc: 'أقدم صورة موجودة للعائلة في الرياض', icon: '📷', color: '#2D1F3D', rarity: 'نادر' },
+  { id: 'h3', title: 'تسجيل صوتي للجد عبدالله', type: 'audio', year: '1962', desc: 'تسجيل نادر يحكي فيه عن تاريخ العائلة', icon: '🎙️', color: '#1F3D2B', rarity: 'نادر جداً' },
+  { id: 'h4', title: 'وثيقة تأسيس الصندوق', type: 'document', year: '1978', desc: 'الوثيقة الأصلية لتأسيس صندوق العائلة', icon: '📋', color: '#3D3B1F', rarity: 'تاريخي' },
+  { id: 'h5', title: 'خريطة أراضي العائلة', type: 'map', year: '1955', desc: 'خريطة مرسومة يدوياً لأراضي الأجداد', icon: '🗺️', color: '#1F2D3D', rarity: 'نادر' },
+  { id: 'h6', title: 'مخطوطة الأنساب', type: 'manuscript', year: '1900', desc: 'مخطوطة تعود لمطلع القرن تحتوي على شجرة العائلة', icon: '📖', color: '#2B1F3D', rarity: 'نادر جداً' },
 ];
 
 const rarityColors: Record<string, string> = {
@@ -19,40 +20,40 @@ const rarityColors: Record<string, string> = {
 };
 
 const voices = [
-  { name: 'الجد عبدالله إبراهيم', duration: '١٢:٣٤', year: '١٩٦٢', topic: 'قصة تأسيس العائلة في الرياض', quality: 'عالية', transcribed: true },
-  { name: 'الجدة فاطمة أحمد', duration: '٨:١٧', year: '١٩٧٠', topic: 'ذكريات رمضان والعادات العائلية', quality: 'متوسطة', transcribed: false },
-  { name: 'الحاج خالد عبدالله', duration: '٢٤:٠٥', year: '١٩٨٥', topic: 'حكايات الأجداد وسير السلف', quality: 'عالية', transcribed: true },
+  { name: 'الجد عبدالله إبراهيم', duration: '12:34', year: '1962', topic: 'قصة تأسيس العائلة في الرياض', quality: 'عالية', transcribed: true },
+  { name: 'الجدة فاطمة أحمد', duration: '8:17', year: '1970', topic: 'ذكريات رمضان والعادات العائلية', quality: 'متوسطة', transcribed: false },
+  { name: 'الحاج خالد عبدالله', duration: '24:05', year: '1985', topic: 'حكايات الأجداد وسير السلف', quality: 'عالية', transcribed: true },
 ];
 
 /* ── Tag / Face Recognition data ────────────────────────────────────────── */
 const taggedPhotos = [
-  { id: 'p1', label: 'الجد مع العائلة — ١٩٥٥', faces: ['إبراهيم العامين', 'نورة العامين', 'خالد (طفل)'], confidence: 96, linked: true },
-  { id: 'p2', label: 'حفل الزواج الأول — ١٩٦٣', faces: ['عبدالله أحمد', 'الجدة فاطمة'], confidence: 88, linked: true },
-  { id: 'p3', label: 'صورة المدرسة — ١٩٧٨', faces: ['محمد العامين', 'سعد العامين', 'شخص غير محدد'], confidence: 72, linked: false },
-  { id: 'p4', label: 'عيد الأضحى — ١٩٩٢', faces: ['منصور العامين', 'لطيفة العامين', 'الأطفال'], confidence: 91, linked: true },
+  { id: 'p1', label: 'الجد مع العائلة — 1955', faces: ['إبراهيم العامين', 'نورة العامين', 'خالد (طفل)'], confidence: 96, linked: true },
+  { id: 'p2', label: 'حفل الزواج الأول — 1963', faces: ['عبدالله أحمد', 'الجدة فاطمة'], confidence: 88, linked: true },
+  { id: 'p3', label: 'صورة المدرسة — 1978', faces: ['محمد العامين', 'سعد العامين', 'شخص غير محدد'], confidence: 72, linked: false },
+  { id: 'p4', label: 'عيد الأضحى — 1992', faces: ['منصور العامين', 'لطيفة العامين', 'الأطفال'], confidence: 91, linked: true },
 ];
 
 /* ── Museum rooms ────────────────────────────────────────────────────────── */
 const museumRooms = [
-  { id: 'r1', title: 'قاعة المؤسسين', era: '١٩٠٠ — ١٩٤٠', items: 12, thumbnail: '🏛️', gradient: 'linear-gradient(135deg, #3D2B1F, #8B6914)', desc: 'بدايات العائلة في نجد — الأجداد الأوائل والوثائق التأسيسية' },
-  { id: 'r2', title: 'جناح الخمسينات', era: '١٩٤٠ — ١٩٦٠', items: 8, thumbnail: '🏠', gradient: 'linear-gradient(135deg, #1F2D3D, #2D5F8B)', desc: 'حقبة البناء — توثيق انتقال العائلة وتأسيس الأعمال الأولى' },
-  { id: 'r3', title: 'عصر النهضة', era: '١٩٦٠ — ١٩٨٠', items: 21, thumbnail: '📈', gradient: 'linear-gradient(135deg, #1F3D2B, #4CAF79)44', desc: 'ازدهار الأعمال والتوسع في المملكة وخارجها' },
-  { id: 'r4', title: 'غرفة الذاكرة الحية', era: '١٩٨٠ — الآن', items: 47, thumbnail: '🌟', gradient: 'linear-gradient(135deg, #2B1F3D, #C9A84C44)', desc: 'الذكريات الحديثة — الأفراح والمناسبات والإنجازات' },
+  { id: 'r1', title: 'قاعة المؤسسين', era: '1900 — 1940', items: 12, thumbnail: '🏛️', gradient: 'linear-gradient(135deg, #3D2B1F, var(--nasab-gold-deep))', desc: 'بدايات العائلة في نجد — الأجداد الأوائل والوثائق التأسيسية' },
+  { id: 'r2', title: 'جناح الخمسينات', era: '1940 — 1960', items: 8, thumbnail: '🏠', gradient: 'linear-gradient(135deg, #1F2D3D, #2D5F8B)', desc: 'حقبة البناء — توثيق انتقال العائلة وتأسيس الأعمال الأولى' },
+  { id: 'r3', title: 'عصر النهضة', era: '1960 — 1980', items: 21, thumbnail: '📈', gradient: 'linear-gradient(135deg, #1F3D2B, #4CAF79)44', desc: 'ازدهار الأعمال والتوسع في المملكة وخارجها' },
+  { id: 'r4', title: 'غرفة الذاكرة الحية', era: '1980 — الآن', items: 47, thumbnail: '🌟', gradient: 'linear-gradient(135deg, #2B1F3D, rgba(var(--nasab-gold-rgb), 0.27))', desc: 'الذكريات الحديثة — الأفراح والمناسبات والإنجازات' },
 ];
 
 /* ── Legacy / Digital Will data ─────────────────────────────────────────── */
 const legacyMembers = [
-  { name: 'الجد إبراهيم العامين', status: 'مستقر في رحمة الله', date: '٢٠١٨', items: 34, heirs: ['محمد', 'خالد', 'سارة'], unlocked: true, vaultIcon: '🔓' },
-  { name: 'الحاج عبدالله الأمين', status: 'مستقر في رحمة الله', date: '٢٠٢١', items: 18, heirs: ['سعد', 'نورا'], unlocked: false, vaultIcon: '🔒' },
+  { name: 'الجد إبراهيم العامين', status: 'مستقر في رحمة الله', date: '2018', items: 34, heirs: ['محمد', 'خالد', 'سارة'], unlocked: true, vaultIcon: '🔓' },
+  { name: 'الحاج عبدالله الأمين', status: 'مستقر في رحمة الله', date: '2021', items: 18, heirs: ['سعد', 'نورا'], unlocked: false, vaultIcon: '🔒' },
 ];
 
 type VaultTab = 'capture' | 'vault' | 'restore' | 'tag' | 'museum' | 'legacy';
 
 export default function HeritageVault() {
+  const { toast, toastNode } = useToast();
   const [activeTab, setActiveTab] = useState<VaultTab>('vault');
 
   /* Capture state */
-  const [captureMode, setCaptureMode] = useState<'photo' | 'voice' | null>(null);
   const [recording, setRecording] = useState(false);
   const [recordSec, setRecordSec] = useState(0);
   const [captureStep, setCaptureStep] = useState<'idle' | 'scanning' | 'done'>('idle');
@@ -109,26 +110,26 @@ export default function HeritageVault() {
     { id: 'legacy',  icon: '📜', label: 'الإرث' },
   ];
 
-  const gold = '#C9A84C';
+  const gold = 'var(--nasab-gold)';
   const glassCard: React.CSSProperties = {
     background: 'rgba(28,25,22,0.85)',
-    border: '1px solid rgba(201,168,76,0.15)',
+    border: '1px solid rgba(var(--nasab-gold-rgb), 0.15)',
     borderRadius: '14px',
     backdropFilter: 'blur(12px)',
   };
 
   /* ═══════════════════════════════════════════════════════════ RENDER ═══ */
   return (
-    <div style={{ height: 'calc(100vh - 64px)', overflowY: 'auto', padding: '24px' }}>
+    <div style={{ height: 'var(--page-h)', overflowY: 'auto', padding: '24px' }}>
       <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <div className="page-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <div>
             <div className="gold-shimmer" style={{ fontSize: '22px', fontWeight: '800', fontFamily: 'Tajawal, sans-serif' }}>
               📜 خزانة التراث العائلي
             </div>
-            <div style={{ fontSize: '12px', color: '#6B6460', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: '#9A928A', marginTop: '4px' }}>
               رحلة التوثيق الكاملة — من الالتقاط إلى الإرث الرقمي
             </div>
           </div>
@@ -137,7 +138,7 @@ export default function HeritageVault() {
               {[{ v: artifacts.length, l: 'أثر محفوظ' }, { v: voices.length, l: 'تسجيل صوتي' }, { v: 4, l: 'صورة مُوسومة' }].map(({ v, l }, i) => (
                 <div key={i} style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '20px', fontWeight: '800', color: gold }}>{v}</div>
-                  <div style={{ fontSize: '10px', color: '#6B6460' }}>{l}</div>
+                  <div style={{ fontSize: '10px', color: '#9A928A' }}>{l}</div>
                 </div>
               ))}
             </div>
@@ -146,15 +147,15 @@ export default function HeritageVault() {
         </div>
 
         {/* ── Tab bar ── */}
-        <div style={{ display: 'flex', background: 'rgba(28,25,22,0.85)', borderRadius: '12px', border: '1px solid rgba(201,168,76,0.12)', overflow: 'hidden' }}>
+        <div style={{ display: 'flex', background: 'rgba(28,25,22,0.85)', borderRadius: '12px', border: '1px solid rgba(var(--nasab-gold-rgb), 0.12)', overflow: 'hidden' }}>
           {tabs.map(t => (
             <button key={t.id} onClick={() => setActiveTab(t.id)} style={{
               flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
               padding: '11px 4px',
-              background: activeTab === t.id ? 'rgba(201,168,76,0.15)' : 'transparent',
+              background: activeTab === t.id ? 'rgba(var(--nasab-gold-rgb), 0.15)' : 'transparent',
               borderBottom: activeTab === t.id ? `2px solid ${gold}` : '2px solid transparent',
-              border: 'none', cursor: 'pointer',
-              color: activeTab === t.id ? gold : '#6B6460',
+              borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer',
+              color: activeTab === t.id ? gold : '#9A928A',
               fontSize: '12px', fontWeight: activeTab === t.id ? '700' : '500',
               fontFamily: 'IBM Plex Sans Arabic, sans-serif', transition: 'all 0.2s',
               whiteSpace: 'nowrap',
@@ -173,18 +174,18 @@ export default function HeritageVault() {
                 <div style={{ fontSize: '16px', fontWeight: '700', color: gold, marginBottom: '8px', fontFamily: 'Tajawal, sans-serif' }}>
                   📷 مسح الصور والوثائق
                 </div>
-                <div style={{ fontSize: '12px', color: '#6B6460', marginBottom: '20px', lineHeight: 1.6 }}>
+                <div style={{ fontSize: '12px', color: '#9A928A', marginBottom: '20px', lineHeight: 1.6 }}>
                   مسح ضوئي عالي الجودة للصور القديمة والوثائق التاريخية والمخطوطات
                 </div>
 
                 {captureStep === 'idle' && (
                   <>
                     <div
-                      onClick={() => { setCaptureMode('photo'); setCaptureStep('scanning'); setTimeout(() => setCaptureStep('done'), 2800); }}
+                      onClick={() => { setCaptureStep('scanning'); setTimeout(() => setCaptureStep('done'), 2800); }}
                       style={{
-                        height: '180px', border: `2px dashed rgba(201,168,76,0.4)`, borderRadius: '12px',
+                        height: '180px', border: `2px dashed rgba(var(--nasab-gold-rgb), 0.4)`, borderRadius: '12px',
                         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                        gap: '12px', cursor: 'pointer', background: 'rgba(201,168,76,0.03)',
+                        gap: '12px', cursor: 'pointer', background: 'rgba(var(--nasab-gold-rgb), 0.03)',
                         transition: 'all 0.2s',
                       }}
                     >
@@ -201,7 +202,7 @@ export default function HeritageVault() {
                 )}
 
                 {captureStep === 'scanning' && (
-                  <div style={{ height: '180px', border: '2px solid rgba(201,168,76,0.4)', borderRadius: '12px', background: 'rgba(201,168,76,0.05)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', position: 'relative', overflow: 'hidden' }}>
+                  <div style={{ height: '180px', border: '2px solid rgba(var(--nasab-gold-rgb), 0.4)', borderRadius: '12px', background: 'rgba(var(--nasab-gold-rgb), 0.05)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', position: 'relative', overflow: 'hidden' }}>
                     <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: `linear-gradient(90deg, transparent, ${gold}, transparent)`, animation: 'scan-line 1.4s ease-in-out infinite' }} />
                     <div style={{ fontSize: '32px' }}>🔍</div>
                     <div style={{ fontSize: '13px', color: gold }}>جارٍ المسح والتحليل...</div>
@@ -215,7 +216,7 @@ export default function HeritageVault() {
                   <div style={{ height: '180px', border: '2px solid rgba(76,175,121,0.5)', borderRadius: '12px', background: 'rgba(76,175,121,0.05)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
                     <div style={{ fontSize: '40px' }}>✅</div>
                     <div style={{ fontSize: '14px', fontWeight: '700', color: '#4CAF79' }}>تمّ المسح بنجاح!</div>
-                    <div style={{ fontSize: '12px', color: '#6B6460' }}>الأثر الجديد جاهز للحفظ في الخزانة</div>
+                    <div style={{ fontSize: '12px', color: '#9A928A' }}>الأثر الجديد جاهز للحفظ في الخزانة</div>
                     <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
                       <button className="btn-primary" style={{ padding: '7px 18px', fontSize: '12px' }}>💾 حفظ في الخزانة</button>
                       <button className="btn-ghost" style={{ padding: '7px 12px', fontSize: '12px' }} onClick={() => setCaptureStep('idle')}>مسح آخر</button>
@@ -229,7 +230,7 @@ export default function HeritageVault() {
                 <div style={{ fontSize: '16px', fontWeight: '700', color: gold, marginBottom: '8px', fontFamily: 'Tajawal, sans-serif' }}>
                   🎙️ مسجّل التاريخ الشفهي
                 </div>
-                <div style={{ fontSize: '12px', color: '#6B6460', marginBottom: '20px', lineHeight: 1.6 }}>
+                <div style={{ fontSize: '12px', color: '#9A928A', marginBottom: '20px', lineHeight: 1.6 }}>
                   سجّل قصص كبار العائلة — الذكاء الاصطناعي يحوّلها إلى نصوص موثّقة تلقائياً
                 </div>
 
@@ -239,7 +240,7 @@ export default function HeritageVault() {
                     {Array.from({ length: 24 }).map((_, i) => (
                       <div key={i} style={{
                         width: '3px', borderRadius: '2px',
-                        background: recording ? gold : 'rgba(201,168,76,0.25)',
+                        background: recording ? gold : 'rgba(var(--nasab-gold-rgb), 0.25)',
                         height: recording ? `${8 + Math.abs(Math.sin(i * 1.7)) * 36}px` : '6px',
                         transition: 'height 0.15s',
                       }} />
@@ -252,11 +253,11 @@ export default function HeritageVault() {
                     onClick={recording ? stopRecord : startRecord}
                     style={{
                       width: '64px', height: '64px', borderRadius: '50%',
-                      background: recording ? 'rgba(239,68,68,0.9)' : `linear-gradient(135deg, #8B6914, ${gold})`,
+                      background: recording ? 'rgba(239,68,68,0.9)' : `linear-gradient(135deg, var(--nasab-gold-deep), ${gold})`,
                       border: 'none', cursor: 'pointer', fontSize: '24px',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       margin: '0 auto',
-                      boxShadow: recording ? '0 0 20px rgba(239,68,68,0.5)' : `0 0 20px ${gold}50`,
+                      boxShadow: recording ? '0 0 20px rgba(239,68,68,0.5)' : `0 0 20px rgba(var(--nasab-gold-rgb), 0.31)`,
                     }}
                   >
                     {recording ? '⏹' : '🎙️'}
@@ -292,15 +293,15 @@ export default function HeritageVault() {
 
             {/* Recent captures */}
             <div style={glassCard}>
-              <div style={{ padding: '16px 20px', borderBottom: '1px solid rgba(201,168,76,0.1)', fontSize: '13px', fontWeight: '700', color: gold, fontFamily: 'Tajawal, sans-serif' }}>
+              <div style={{ padding: '16px 20px', borderBottom: '1px solid rgba(var(--nasab-gold-rgb), 0.1)', fontSize: '13px', fontWeight: '700', color: gold, fontFamily: 'Tajawal, sans-serif' }}>
                 🕒 آخر ما تمّ التقاطه
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1px', background: 'rgba(201,168,76,0.08)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1px', background: 'rgba(var(--nasab-gold-rgb), 0.08)' }}>
                 {[
                   { icon: '📜', label: 'وثيقة مسح — اليوم', type: 'document' },
-                  { icon: '🎙️', label: 'تسجيل — ٢ ساعات', type: 'audio' },
+                  { icon: '🎙️', label: 'تسجيل — 2 ساعات', type: 'audio' },
                   { icon: '📷', label: 'صورة — أمس', type: 'photo' },
-                  { icon: '📋', label: 'شهادة — ٣ أيام', type: 'document' },
+                  { icon: '📋', label: 'شهادة — 3 أيام', type: 'document' },
                 ].map((item, i) => (
                   <div key={i} style={{ padding: '16px', background: 'rgba(28,25,22,0.85)', display: 'flex', gap: '10px', alignItems: 'center', cursor: 'pointer' }}>
                     <div style={{ fontSize: '24px' }}>{item.icon}</div>
@@ -329,7 +330,7 @@ export default function HeritageVault() {
                     </div>
                   </div>
                   <div style={{ fontSize: '14px', fontWeight: '700', color: '#FAFAF8', marginBottom: '4px', fontFamily: 'Tajawal, sans-serif' }}>{item.title}</div>
-                  <div style={{ fontSize: '11px', color: '#6B6460', marginBottom: '8px' }}>📅 {item.year}</div>
+                  <div style={{ fontSize: '11px', color: '#9A928A', marginBottom: '8px' }}>📅 {item.year}</div>
                   <div style={{ fontSize: '12px', color: '#E8E2D9', lineHeight: 1.5, fontFamily: 'IBM Plex Sans Arabic, sans-serif' }}>{item.desc}</div>
                   <div style={{ marginTop: '12px', display: 'flex', gap: '6px' }}>
                     <button className="btn-ghost" style={{ flex: 1, justifyContent: 'center', padding: '6px', fontSize: '11px' }}>عرض</button>
@@ -355,7 +356,7 @@ export default function HeritageVault() {
                   <button className="btn-primary" style={{ justifyContent: 'center', fontSize: '13px' }}>🖼️ عرض كامل</button>
                   <button className="btn-ghost" style={{ justifyContent: 'center', fontSize: '13px' }} onClick={() => setActiveTab('restore')}>✨ ترميم بالذكاء الاصطناعي</button>
                   <button className="btn-ghost" style={{ justifyContent: 'center', fontSize: '13px' }} onClick={() => setActiveTab('tag')}>🏷️ توسيم الوجوه</button>
-                  <button style={{ background: 'none', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', cursor: 'pointer', padding: '8px', color: '#6B6460', fontSize: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                  <button style={{ background: 'none', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', cursor: 'pointer', padding: '8px', color: '#9A928A', fontSize: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                     onClick={() => setSelected(null)}>✕ إغلاق</button>
                 </div>
               </div>
@@ -373,14 +374,14 @@ export default function HeritageVault() {
                 <div style={{ fontSize: '18px', fontWeight: '800', color: gold, fontFamily: 'Tajawal, sans-serif', marginBottom: '6px' }}>
                   ترميم بالذكاء الاصطناعي
                 </div>
-                <div style={{ fontSize: '13px', color: '#6B6460', maxWidth: '520px', margin: '0 auto', lineHeight: 1.6 }}>
-                  تلوين الصور القديمة، إزالة الخدوش، رفع الدقة ×٤، واستعادة الوجوه الضبابية — في ثوانٍ
+                <div style={{ fontSize: '13px', color: '#9A928A', maxWidth: '520px', margin: '0 auto', lineHeight: 1.6 }}>
+                  تلوين الصور القديمة، إزالة الخدوش، رفع الدقة ×4، واستعادة الوجوه الضبابية — في ثوانٍ
                 </div>
               </div>
 
               {/* Feature badges */}
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '24px' }}>
-                {['🖼️ إزالة الخدوش', '🎨 تلوين تلقائي', '⬆️ رفع الدقة ×٤', '😊 استعادة الوجوه', '🔊 تنقية الصوت'].map((f, i) => (
+                {['🖼️ إزالة الخدوش', '🎨 تلوين تلقائي', '⬆️ رفع الدقة ×4', '😊 استعادة الوجوه', '🔊 تنقية الصوت'].map((f, i) => (
                   <span key={i} className="badge badge-gold" style={{ fontSize: '12px', padding: '6px 14px' }}>{f}</span>
                 ))}
               </div>
@@ -388,8 +389,8 @@ export default function HeritageVault() {
               {/* Before / After */}
               <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', alignItems: 'center', marginBottom: '24px' }}>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '11px', color: '#6B6460', marginBottom: '8px', fontWeight: '600' }}>قبل الترميم</div>
-                  <div style={{ width: '180px', height: '180px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '2px dashed rgba(201,168,76,0.3)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer' }}
+                  <div style={{ fontSize: '11px', color: '#9A928A', marginBottom: '8px', fontWeight: '600' }}>قبل الترميم</div>
+                  <div style={{ width: '180px', height: '180px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '2px dashed rgba(var(--nasab-gold-rgb), 0.3)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer' }}
                     onClick={() => restoreStep === 'idle' && startRestore()}>
                     <div style={{ fontSize: '36px', filter: restoreStep !== 'idle' ? 'grayscale(1) blur(1px)' : 'none' }}>🖼️</div>
                     <div style={{ fontSize: '12px', color: restoreStep === 'idle' ? gold : '#3A3530' }}>
@@ -404,21 +405,21 @@ export default function HeritageVault() {
                     <div style={{ width: '80px', display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' }}>
                       <div style={{ fontSize: '11px', color: gold }}>{restoreProgress}%</div>
                       <div style={{ width: '80px', height: '4px', background: 'rgba(255,255,255,0.08)', borderRadius: '2px', overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${restoreProgress}%`, background: `linear-gradient(90deg, #8B6914, ${gold})`, transition: 'width 0.15s' }} />
+                        <div style={{ height: '100%', width: `${restoreProgress}%`, background: `linear-gradient(90deg, var(--nasab-gold-deep), ${gold})`, transition: 'width 0.15s' }} />
                       </div>
-                      <div style={{ fontSize: '10px', color: '#6B6460' }}>يعالج...</div>
+                      <div style={{ fontSize: '10px', color: '#9A928A' }}>يعالج...</div>
                     </div>
                   )}
                 </div>
 
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '11px', color: '#6B6460', marginBottom: '8px', fontWeight: '600' }}>بعد الترميم</div>
-                  <div style={{ width: '180px', height: '180px', background: restoreStep === 'done' ? 'rgba(201,168,76,0.08)' : 'rgba(255,255,255,0.02)', borderRadius: '12px', border: `2px solid ${restoreStep === 'done' ? 'rgba(201,168,76,0.5)' : 'rgba(255,255,255,0.06)'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.4s' }}>
+                  <div style={{ fontSize: '11px', color: '#9A928A', marginBottom: '8px', fontWeight: '600' }}>بعد الترميم</div>
+                  <div style={{ width: '180px', height: '180px', background: restoreStep === 'done' ? 'rgba(var(--nasab-gold-rgb), 0.08)' : 'rgba(255,255,255,0.02)', borderRadius: '12px', border: `2px solid ${restoreStep === 'done' ? 'rgba(var(--nasab-gold-rgb), 0.5)' : 'rgba(255,255,255,0.06)'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.4s' }}>
                     {restoreStep === 'done' ? (
                       <>
                         <div style={{ fontSize: '36px' }}>🌟</div>
                         <div style={{ fontSize: '12px', color: gold, fontWeight: '700' }}>ترميم مكتمل ✓</div>
-                        <div style={{ fontSize: '10px', color: '#6B6460' }}>ألوان حية — دقة عالية</div>
+                        <div style={{ fontSize: '10px', color: '#9A928A' }}>ألوان حية — دقة عالية</div>
                       </>
                     ) : (
                       <>
@@ -450,14 +451,14 @@ export default function HeritageVault() {
               <div style={{ fontSize: '14px', fontWeight: '700', color: gold, marginBottom: '4px', fontFamily: 'Tajawal, sans-serif' }}>
                 🔊 تحسين التسجيلات الصوتية
               </div>
-              <div style={{ fontSize: '12px', color: '#6B6460', marginBottom: '16px' }}>إزالة تشويش التسجيلات القديمة لأصوات الأجداد بالذكاء الاصطناعي</div>
+              <div style={{ fontSize: '12px', color: '#9A928A', marginBottom: '16px' }}>إزالة تشويش التسجيلات القديمة لأصوات الأجداد بالذكاء الاصطناعي</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {voices.map((v, i) => (
                   <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.05)' }}>
                     <div style={{ fontSize: '20px' }}>🎙️</div>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontSize: '13px', fontWeight: '600', color: '#E8E2D9', fontFamily: 'Tajawal, sans-serif' }}>{v.name}</div>
-                      <div style={{ fontSize: '11px', color: '#6B6460' }}>⏱ {v.duration} · {v.year}</div>
+                      <div style={{ fontSize: '11px', color: '#9A928A' }}>⏱ {v.duration} · {v.year}</div>
                     </div>
                     <span className={`badge ${v.quality === 'عالية' ? 'badge-green' : 'badge-gold'}`} style={{ fontSize: '10px' }}>
                       {v.quality === 'عالية' ? '✓ جودة عالية' : '⚠ تحتاج تحسين'}
@@ -482,15 +483,15 @@ export default function HeritageVault() {
                 <div style={{ fontSize: '16px', fontWeight: '800', color: gold, fontFamily: 'Tajawal, sans-serif', marginBottom: '4px' }}>
                   التعرّف التلقائي على الوجوه
                 </div>
-                <div style={{ fontSize: '12px', color: '#6B6460', lineHeight: 1.6 }}>
+                <div style={{ fontSize: '12px', color: '#9A928A', lineHeight: 1.6 }}>
                   يقوم الذكاء الاصطناعي بمطابقة الوجوه في صور التراث مع ملفات أفراد العائلة في شجرة النسب — ويربطها تلقائياً
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '20px' }}>
-                {[{ v: '١٨٣', l: 'وجه مُشخَّص' }, { v: '٤٧', l: 'صورة مُوسومة' }, { v: '٩٢%', l: 'دقة التعرّف' }].map(({ v, l }, i) => (
+                {[{ v: '183', l: 'وجه مُشخَّص' }, { v: '47', l: 'صورة مُوسومة' }, { v: '92%', l: 'دقة التعرّف' }].map(({ v, l }, i) => (
                   <div key={i} style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: '20px', fontWeight: '800', color: gold }}>{v}</div>
-                    <div style={{ fontSize: '10px', color: '#6B6460' }}>{l}</div>
+                    <div style={{ fontSize: '10px', color: '#9A928A' }}>{l}</div>
                   </div>
                 ))}
               </div>
@@ -522,7 +523,7 @@ export default function HeritageVault() {
                     </div>
                     <div style={{ padding: '12px' }}>
                       <div style={{ fontSize: '12px', fontWeight: '600', color: '#E8E2D9', marginBottom: '6px', fontFamily: 'Tajawal, sans-serif' }}>{photo.label}</div>
-                      <div style={{ fontSize: '11px', color: '#6B6460' }}>{photo.faces.length} وجوه · {photo.linked ? '🔗 مرتبط' : '⚠ غير مرتبط'}</div>
+                      <div style={{ fontSize: '11px', color: '#9A928A' }}>{photo.faces.length} وجوه · {photo.linked ? '🔗 مرتبط' : '⚠ غير مرتبط'}</div>
                     </div>
                   </div>
                 ))}
@@ -534,12 +535,12 @@ export default function HeritageVault() {
                     📷
                   </div>
                   <div style={{ fontSize: '14px', fontWeight: '700', color: '#FAFAF8', marginBottom: '12px', fontFamily: 'Tajawal, sans-serif' }}>{selectedPhoto.label}</div>
-                  <div style={{ fontSize: '12px', color: '#6B6460', marginBottom: '12px' }}>الوجوه المُشخَّصة:</div>
+                  <div style={{ fontSize: '12px', color: '#9A928A', marginBottom: '12px' }}>الوجوه المُشخَّصة:</div>
                   {selectedPhoto.faces.map((face, i) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', marginBottom: '6px' }}>
-                      <div style={{ width: '28px', height: '28px', background: 'rgba(201,168,76,0.15)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}>😊</div>
+                      <div style={{ width: '28px', height: '28px', background: 'rgba(var(--nasab-gold-rgb), 0.15)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}>😊</div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: '12px', color: face.includes('غير') ? '#6B6460' : '#E8E2D9', fontFamily: 'Tajawal, sans-serif' }}>{face}</div>
+                        <div style={{ fontSize: '12px', color: face.includes('غير') ? '#9A928A' : '#E8E2D9', fontFamily: 'Tajawal, sans-serif' }}>{face}</div>
                       </div>
                       {!face.includes('غير') ? (
                         <span className="badge badge-green" style={{ fontSize: '9px' }}>✓ مرتبط</span>
@@ -562,10 +563,10 @@ export default function HeritageVault() {
         {activeTab === 'museum' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {/* VR Header */}
-            <div style={{ ...glassCard, padding: '24px', textAlign: 'center', background: 'rgba(28,25,22,0.9)', backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 60%)' }}>
+            <div style={{ ...glassCard, padding: '24px', textAlign: 'center', background: 'rgba(28,25,22,0.9)', backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(var(--nasab-gold-rgb), 0.08) 0%, transparent 60%)' }}>
               <div style={{ fontSize: '40px', marginBottom: '10px' }}>🏛️</div>
               <div style={{ fontSize: '20px', fontWeight: '800', color: gold, fontFamily: 'Tajawal, sans-serif', marginBottom: '6px' }}>المتحف الرقمي للعائلة</div>
-              <div style={{ fontSize: '13px', color: '#6B6460', maxWidth: '540px', margin: '0 auto 16px', lineHeight: 1.6 }}>
+              <div style={{ fontSize: '13px', color: '#9A928A', maxWidth: '540px', margin: '0 auto 16px', lineHeight: 1.6 }}>
                 جوّل عبر تاريخ عائلتك في تجربة غامرة ثلاثية الأبعاد — تدعم نظارات الواقع الافتراضي VR و AR
               </div>
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -590,10 +591,10 @@ export default function HeritageVault() {
                   <div style={{ padding: '16px' }}>
                     <div style={{ fontSize: '15px', fontWeight: '800', color: '#FAFAF8', fontFamily: 'Tajawal, sans-serif', marginBottom: '4px' }}>{room.title}</div>
                     <div style={{ fontSize: '11px', color: gold, marginBottom: '6px' }}>📅 {room.era}</div>
-                    <div style={{ fontSize: '12px', color: '#6B6460', lineHeight: 1.6, fontFamily: 'IBM Plex Sans Arabic, sans-serif' }}>{room.desc}</div>
+                    <div style={{ fontSize: '12px', color: '#9A928A', lineHeight: 1.6, fontFamily: 'IBM Plex Sans Arabic, sans-serif' }}>{room.desc}</div>
                     <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
-                      <button className="btn-primary" style={{ flex: 1, justifyContent: 'center', fontSize: '11px', padding: '8px' }}>🥽 دخول VR</button>
-                      <button className="btn-ghost" style={{ padding: '8px 12px', fontSize: '11px' }}>🖼️ عرض</button>
+                      <button className="btn-primary" onClick={() => { setTourRoom(room); setVrMode(true); }} style={{ flex: 1, justifyContent: 'center', fontSize: '11px', padding: '8px' }}>🥽 دخول VR</button>
+                      <button className="btn-ghost" onClick={() => { setTourRoom(room); setVrMode(false); }} style={{ padding: '8px 12px', fontSize: '11px' }}>🖼️ عرض</button>
                     </div>
                   </div>
                 </div>
@@ -604,19 +605,19 @@ export default function HeritageVault() {
             {tourRoom && (
               <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.92)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 onClick={() => setTourRoom(null)}>
-                <div style={{ background: '#0D0C0A', border: '1px solid rgba(201,168,76,0.25)', borderRadius: '20px', width: '680px', padding: '32px', textAlign: 'center', position: 'relative' }}
+                <div style={{ background: '#0D0C0A', border: '1px solid rgba(var(--nasab-gold-rgb), 0.25)', borderRadius: '20px', width: 'min(680px, 92vw)', maxHeight: '90vh', overflowY: 'auto', padding: '32px', textAlign: 'center', position: 'relative' }}
                   onClick={e => e.stopPropagation()}>
                   {/* VR viewport */}
-                  <div style={{ height: '260px', background: `radial-gradient(ellipse at 50% 40%, rgba(201,168,76,0.12) 0%, rgba(0,0,0,0.9) 70%), ${tourRoom.gradient}`, borderRadius: '14px', marginBottom: '20px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
+                  <div style={{ height: vrMode ? '320px' : '220px', background: `radial-gradient(ellipse at 50% 40%, rgba(var(--nasab-gold-rgb), 0.12) 0%, rgba(0,0,0,0.9) 70%), ${tourRoom.gradient}`, borderRadius: '14px', marginBottom: '20px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
                     {/* Fake 3D floor grid */}
-                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '50%', background: 'repeating-linear-gradient(0deg, rgba(201,168,76,0.04) 0px, rgba(201,168,76,0.04) 1px, transparent 1px, transparent 30px), repeating-linear-gradient(90deg, rgba(201,168,76,0.04) 0px, rgba(201,168,76,0.04) 1px, transparent 1px, transparent 40px)', transform: 'perspective(400px) rotateX(45deg)', transformOrigin: 'bottom' }} />
+                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '50%', background: 'repeating-linear-gradient(0deg, rgba(var(--nasab-gold-rgb), 0.04) 0px, rgba(var(--nasab-gold-rgb), 0.04) 1px, transparent 1px, transparent 30px), repeating-linear-gradient(90deg, rgba(var(--nasab-gold-rgb), 0.04) 0px, rgba(var(--nasab-gold-rgb), 0.04) 1px, transparent 1px, transparent 40px)', transform: 'perspective(400px) rotateX(45deg)', transformOrigin: 'bottom' }} />
                     <div style={{ fontSize: '64px', position: 'relative', zIndex: 1 }}>{tourRoom.thumbnail}</div>
                     <div style={{ fontSize: '18px', fontWeight: '800', color: '#FAFAF8', fontFamily: 'Tajawal, sans-serif', marginTop: '8px', position: 'relative', zIndex: 1 }}>{tourRoom.title}</div>
                     <div style={{ position: 'absolute', top: '12px', left: '12px' }}>
-                      <span style={{ background: 'rgba(0,0,0,0.6)', color: '#4CAF79', fontSize: '11px', padding: '4px 10px', borderRadius: '999px', border: '1px solid rgba(76,175,121,0.3)' }}>● مباشر</span>
+                      <span style={{ background: 'rgba(0,0,0,0.6)', color: '#4CAF79', fontSize: '11px', padding: '4px 10px', borderRadius: '999px', border: '1px solid rgba(76,175,121,0.3)' }}>{vrMode ? '🥽 وضع VR' : '🖼️ عرض عادي'}</span>
                     </div>
                     <div style={{ position: 'absolute', top: '12px', right: '12px', display: 'flex', gap: '6px' }}>
-                      <button style={{ background: 'rgba(0,0,0,0.6)', border: 'none', color: gold, fontSize: '11px', padding: '4px 10px', borderRadius: '999px', cursor: 'pointer' }}>👤 +٣</button>
+                      <button style={{ background: 'rgba(0,0,0,0.6)', border: 'none', color: gold, fontSize: '11px', padding: '4px 10px', borderRadius: '999px', cursor: 'pointer' }}>👤 +3</button>
                       <button style={{ background: 'rgba(0,0,0,0.6)', border: 'none', color: '#FAFAF8', fontSize: '11px', padding: '4px 10px', borderRadius: '999px', cursor: 'pointer' }}>🔊</button>
                     </div>
                   </div>
@@ -625,7 +626,7 @@ export default function HeritageVault() {
                       <button key={i} style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: '#E8E2D9', fontSize: '12px', cursor: 'pointer' }}>{ctrl}</button>
                     ))}
                   </div>
-                  <div style={{ fontSize: '12px', color: '#6B6460', marginBottom: '16px' }}>{tourRoom.desc}</div>
+                  <div style={{ fontSize: '12px', color: '#9A928A', marginBottom: '16px' }}>{tourRoom.desc}</div>
                   <button onClick={() => setTourRoom(null)} className="btn-ghost" style={{ padding: '8px 24px', fontSize: '13px' }}>✕ إغلاق الجولة</button>
                 </div>
               </div>
@@ -637,14 +638,14 @@ export default function HeritageVault() {
         {activeTab === 'legacy' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {/* Explainer */}
-            <div style={{ ...glassCard, padding: '24px', borderTop: '2px solid rgba(201,168,76,0.5)' }}>
+            <div style={{ ...glassCard, padding: '24px', borderTop: '2px solid rgba(var(--nasab-gold-rgb), 0.5)' }}>
               <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
                 <div style={{ fontSize: '40px' }}>📜</div>
                 <div>
                   <div style={{ fontSize: '18px', fontWeight: '800', color: gold, fontFamily: 'Tajawal, sans-serif', marginBottom: '6px' }}>
                     الوصية الرقمية — الإرث التراثي
                   </div>
-                  <div style={{ fontSize: '13px', color: '#6B6460', lineHeight: 1.7, maxWidth: '600px', fontFamily: 'IBM Plex Sans Arabic, sans-serif' }}>
+                  <div style={{ fontSize: '13px', color: '#9A928A', lineHeight: 1.7, maxWidth: '600px', fontFamily: 'IBM Plex Sans Arabic, sans-serif' }}>
                     حين ينتقل أحد أفراد العائلة إلى رحمة الله، تُفتح خزانته التراثية الخاصة أمام الورثة المُحدَّدين — بعد التحقق من الهوية عبر نافذ وقرار مجلس العائلة
                   </div>
                 </div>
@@ -656,23 +657,23 @@ export default function HeritageVault() {
             {legacyMembers.map((member, i) => (
               <div key={i} style={{ ...glassCard, padding: '20px' }}>
                 <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
-                  <div style={{ width: '52px', height: '52px', background: 'rgba(201,168,76,0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', border: '2px solid rgba(201,168,76,0.2)', flexShrink: 0 }}>
+                  <div style={{ width: '52px', height: '52px', background: 'rgba(var(--nasab-gold-rgb), 0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', border: '2px solid rgba(var(--nasab-gold-rgb), 0.2)', flexShrink: 0 }}>
                     {member.vaultIcon}
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '6px' }}>
                       <div style={{ fontSize: '15px', fontWeight: '800', color: '#FAFAF8', fontFamily: 'Tajawal, sans-serif' }}>{member.name}</div>
-                      <span className="badge" style={{ fontSize: '10px', background: 'rgba(107,100,96,0.2)', color: '#6B6460' }}>
+                      <span className="badge" style={{ fontSize: '10px', background: 'rgba(107,100,96,0.2)', color: '#9A928A' }}>
                         ◌ {member.status}
                       </span>
                       <span className="badge badge-gold" style={{ fontSize: '10px' }}>📅 {member.date}</span>
                     </div>
-                    <div style={{ fontSize: '12px', color: '#6B6460', marginBottom: '8px' }}>
+                    <div style={{ fontSize: '12px', color: '#9A928A', marginBottom: '8px' }}>
                       {member.items} أثر محفوظ · الورثة: {member.heirs.join('، ')}
                     </div>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                       {member.heirs.map((h, j) => (
-                        <span key={j} style={{ padding: '3px 10px', background: 'rgba(201,168,76,0.08)', color: gold, border: '1px solid rgba(201,168,76,0.2)', borderRadius: '999px', fontSize: '11px' }}>{h}</span>
+                        <span key={j} style={{ padding: '3px 10px', background: 'rgba(var(--nasab-gold-rgb), 0.08)', color: gold, border: '1px solid rgba(var(--nasab-gold-rgb), 0.2)', borderRadius: '999px', fontSize: '11px' }}>{h}</span>
                       ))}
                     </div>
                   </div>
@@ -681,7 +682,8 @@ export default function HeritageVault() {
                       <div style={{ textAlign: 'center' }}>
                         <span className="badge badge-green" style={{ fontSize: '11px', padding: '5px 12px' }}>🔓 مفتوح للورثة</span>
                         <div style={{ marginTop: '8px' }}>
-                          <button className="btn-primary" style={{ padding: '7px 16px', fontSize: '12px' }}>📂 دخول الخزانة</button>
+                          <button className="btn-primary" style={{ padding: '7px 16px', fontSize: '12px' }} onClick={() => toast(`تم فتح خزانة ${member.name ?? 'المورّث'} للورثة المعيَّنين`)}>📂 دخول الخزانة</button>
+                          {toastNode}
                         </div>
                       </div>
                     ) : (
@@ -698,11 +700,11 @@ export default function HeritageVault() {
             ))}
 
             {/* Digital Will creator */}
-            <div style={{ ...glassCard, padding: '20px', borderTop: '2px solid rgba(201,168,76,0.3)' }}>
+            <div style={{ ...glassCard, padding: '20px', borderTop: '2px solid rgba(var(--nasab-gold-rgb), 0.3)' }}>
               <div style={{ fontSize: '14px', fontWeight: '700', color: gold, marginBottom: '4px', fontFamily: 'Tajawal, sans-serif' }}>
                 📝 إنشاء وصيتي الرقمية
               </div>
-              <div style={{ fontSize: '12px', color: '#6B6460', marginBottom: '16px', lineHeight: 1.6 }}>
+              <div style={{ fontSize: '12px', color: '#9A928A', marginBottom: '16px', lineHeight: 1.6 }}>
                 حدّد من يرث خزانتك الرقمية من بعدك — محفوظة بشكل مشفّر وآمن على بلوكتشين النسب
               </div>
               <div style={{ display: 'flex', gap: '10px' }}>
@@ -717,7 +719,7 @@ export default function HeritageVault() {
         {pendingUnlock && (
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             onClick={() => setPendingUnlock(null)}>
-            <div style={{ background: '#0D0C0A', border: '1px solid rgba(201,168,76,0.3)', borderRadius: '20px', width: '400px', padding: '28px' }}
+            <div style={{ background: '#0D0C0A', border: '1px solid rgba(var(--nasab-gold-rgb), 0.3)', borderRadius: '20px', width: '400px', padding: '28px' }}
               onClick={e => e.stopPropagation()}>
 
               {/* Steps */}
@@ -729,10 +731,10 @@ export default function HeritageVault() {
                   const isActive = s === unlockStep;
                   return (
                     <div key={s} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                      <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: isDone ? '#4CAF79' : isActive ? gold : 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', color: isDone || isActive ? '#000' : '#6B6460', fontWeight: '700', transition: 'all 0.3s' }}>
+                      <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: isDone ? '#4CAF79' : isActive ? gold : 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', color: isDone || isActive ? '#000' : '#9A928A', fontWeight: '700', transition: 'all 0.3s' }}>
                         {isDone ? '✓' : i + 1}
                       </div>
-                      <div style={{ fontSize: '10px', color: isActive ? gold : '#6B6460' }}>{labels[i]}</div>
+                      <div style={{ fontSize: '10px', color: isActive ? gold : '#9A928A' }}>{labels[i]}</div>
                     </div>
                   );
                 })}
@@ -745,7 +747,7 @@ export default function HeritageVault() {
                   {unlockStep === 'otp' && 'أدخل رمز نافذ'}
                   {unlockStep === 'done' && 'تمّ فتح الخزانة!'}
                 </div>
-                <div style={{ fontSize: '12px', color: '#6B6460' }}>
+                <div style={{ fontSize: '12px', color: '#9A928A' }}>
                   {unlockStep === 'verify' && `فتح خزانة: ${pendingUnlock.name}`}
                   {unlockStep === 'otp' && 'أُرسل رمز التحقق إلى تطبيق نافذ'}
                   {unlockStep === 'done' && `تهانينا! الخزانة متاحة الآن للورثة`}
