@@ -42,7 +42,7 @@ nasab/
 │   ├── components/
 │   │   ├── Sidebar.tsx       ← Desktop nav (collapsible, 11 items)
 │   │   ├── TopBar.tsx        ← Desktop header
-│   │   ├── MobileNav.tsx     ← Mobile bottom nav (7 items)
+│   │   ├── MobileNav.tsx     ← Mobile bottom bar (5 tabs + "المزيد" sheet with the rest)
 │   │   ├── MobileHeader.tsx  ← Mobile top bar
 │   │   ├── MobileHome.tsx    ← Mobile dashboard
 │   │   ├── TenantSwitcher.tsx← White-label family picker drawer
@@ -56,9 +56,11 @@ nasab/
 │   │   ├── SmartAlerts.tsx   ← Silat al-Rahim alerts
 │   │   ├── NasabAI.tsx       ← Oracle, Pulse, Biographer, Al-Sabah Digest
 │   │   ├── FamilyHaraj.tsx   ← Live auctions + 6-step deal flow
-│   │   └── UserFlows.tsx     ← 3 complete onboarding journeys (demo)
+│   │   ├── UserFlows.tsx     ← 3 complete onboarding journeys (demo)
+│   │   └── ui/QuickDialog.tsx← Shared portal dialog + useToast (add/settings actions)
 │   └── lib/
-│       ├── tenants.ts        ← MASTER: Tenant registry, TenantTheme interface, CSS injector
+│       ├── tenants.ts        ← MASTER: Tenant registry, TenantTheme interface, CSS injector (+ contrast helper)
+│       ├── tenant-context.tsx← useTenant(), isTabEnabled(), familyShortName()
 │       ├── data.ts           ← Shared mock data
 │       ├── moyasar.ts        ← Payment gateway client + subscription plans
 │       ├── rbac.ts           ← Permission matrix + tenant provisioning
@@ -92,10 +94,11 @@ All navigation is a single-page tab router. Active tab stored in `useState<strin
 | `flows` | UserFlows | Demo onboarding journeys |
 
 **Pattern for adding a new tab:**
-1. Add to `PAGE_TITLES` record in `page.tsx`
+1. Add to `PAGE_TITLES` record in `page.tsx` (also drives `document.title`) and to `tabTitles` in `TopBar.tsx` and `MobileHeader.tsx`
 2. Add `if (activeTab === 'x') return <MyComponent />;` in `renderPage()`
 3. Add to `navItems` in `Sidebar.tsx`
-4. Optionally add to `navItems` in `MobileNav.tsx`
+4. Add to `navItems` or `moreItems` in `MobileNav.tsx` (every tab must be reachable on phones)
+5. If it is a plan-gated module, add a case in `isTabEnabled()` (`tenant-context.tsx`)
 
 ---
 
@@ -125,6 +128,7 @@ All navigation is a single-page tab router. Active tab stored in `useState<strin
 - TenantSwitcher props: `onSelect` + `onClose` (NOT `onTenantSwitch`, no `isOpen`)
 - MobileHeader props: requires `activeTab` + `onNotifOpen`
 - MobileNav props: `primaryColor` + `primaryGlow` (NOT `primaryGlow` alone)
+- `NasabPlatform` (default export of page.tsx) owns the tenant state and provides `TenantContext`; `NasabShell` receives `currentTenant` / `setCurrentTenant` as props
 
 ---
 
@@ -137,7 +141,21 @@ All navigation is a single-page tab router. Active tab stored in `useState<strin
 - **Inline-style trap:** never put `border: 'none'` after/before `borderBottom|borderRight` in the same style object (React warns and the later one wins). Use explicit sides.
 - **Components must not be defined inside render** (lint rule `react-hooks/static-components`); hoist them or call a render function.
 - **Numerals:** Western digits everywhere (`toLocaleString('en-US')`, dates via `ar-SA-u-ca-gregory-nu-latn`).
+- **Auth stubs:** `verifyOTP` fails closed (in-memory store with 5-min expiry, 5 attempts, single use — replace with Redis); `getJwtSecret()` throws if `JWT_SECRET` is missing/short. Never log OTP codes.
 - Dev overlay badge covers the mobile "المزيد" button in `next dev`; test on `next build && next start`.
+
+---
+
+## Testing Checklist (run before every deploy)
+
+1. `npx tsc --noEmit` and `npx eslint .` → both clean.
+2. `npm run build && npx next start -p 3000` (kill any stale `next-server` first — an old process on :3000 silently serves the previous build).
+3. Click through all 11 tabs on desktop (1440×900) and phone (390×844): no horizontal overflow, no console errors.
+4. Walk the 3 flows in `UserFlows` (onboarding incl. invalid phone/OTP, event lifecycle, business deal incl. disabled buttons).
+5. Switch all 4 families: accent colour changes, module gating works (العثمان → Ecosystem shows Jobs only; الريّس → no Mentorship).
+6. Every action button gives feedback (dialog/toast/download) — no dead buttons.
+
+Known limits: sandbox may block `abdualhumud.github.io` (allow the host in the environment to verify the live site); mock data (member names, news) is still Al-Ameen-specific.
 
 ---
 
@@ -184,7 +202,17 @@ Both loaded from Google Fonts in `layout.tsx`:
 - Output goes to `out/` directory
 - `public/.nojekyll` prevents Jekyll from hiding `_next/` assets
 
-### Deploy command (manual redeploy)
+### Deploy (safe, no force-push) — used for the Dec 2026 release
+```bash
+rm -rf out && GITHUB_ACTIONS=true npm run build
+git fetch origin gh-pages
+git worktree add /tmp/ghp origin/gh-pages --detach
+cd /tmp/ghp && git rm -rq . && cp -a <repo>/out/. . && git add -A && git commit -m "deploy: ..." && git push origin HEAD:gh-pages
+git worktree remove --force /tmp/ghp
+```
+Latest deploy: `f6608f2` (white-label theming, feature gating, responsive mobile, working actions). Verified live: desktop + mobile load, no console errors, tenant accent and feature gating work.
+
+### Deploy command (original manual redeploy — Windows)
 ```bash
 cd "C:\Users\ngd73\OneDrive\سطح المكتب\CLAUDE\Famley tree\nasab"
 taskkill /F /IM node.exe   # stop dev server first (releases .next lock)

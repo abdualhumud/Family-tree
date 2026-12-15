@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# نسب · NASAB — Royal Roots Platform
 
-## Getting Started
+منصة عائلية سعودية بعلامة بيضاء (white-label): كل عائلة تحصل على نسخة بألوانها وشعارها ووحداتها.
+White-label Saudi family platform — each family ("tenant") gets its own branding, motto and feature set.
 
-First, run the development server:
+**Live demo:** https://abdualhumud.github.io/Family-tree/ (static export, simulated data)
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm run lint         # ESLint (must stay at 0 errors / 0 warnings)
+npx tsc --noEmit     # type check
+npm run build        # production build
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Test on a production build, not `next dev` (the dev badge covers the mobile "المزيد" button):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build && npx next start -p 3000
+```
 
-## Learn More
+## What's inside
 
-To learn more about Next.js, take a look at the following resources:
+| Area | Notes |
+|---|---|
+| Tabs | Home, Family Tree (D3), Diwaniya, Mabarrah, Business Directory, Ecosystem, Heritage Vault, Smart Alerts, NASAB AI, Haraj, User Flows |
+| White-label | 4 demo families; accent colour, name, logo and enabled modules follow the selected family |
+| Responsive | Desktop app shell + phone layout with a bottom bar and a "المزيد" sheet |
+| Planned (not live) | Moyasar payments, Unifonic OTP / Nafath login, Prisma + PostgreSQL — code exists, needs a server |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy to GitHub Pages
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The `gh-pages` branch holds only the static export:
 
-## Deploy on Vercel
+```bash
+GITHUB_ACTIONS=true npm run build     # writes ./out with basePath /Family-tree
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Then commit the contents of `out/` on top of `origin/gh-pages` (add a commit; avoid force-push).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [`CLAUDE.md`](./CLAUDE.md) for architecture, conventions and gotchas.
