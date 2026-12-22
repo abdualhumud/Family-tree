@@ -27,6 +27,7 @@ import UserFlows from '@/components/UserFlows';
 import MemberProfile from '@/components/MemberProfile';
 import AdminPanel from '@/components/AdminPanel';
 import SuperAdmin from '@/components/SuperAdmin';
+import MembersManager from '@/components/MembersManager';
 
 /* ── Tenant System ──────── */
 import { TenantContext, isTabEnabled } from '@/lib/tenant-context';
@@ -50,6 +51,7 @@ const PAGE_TITLES: Record<string, string> = {
   flows:     'مسارات المستخدم',
   profile:   'صفحتي',
   admin:     'إدارة العائلة',
+  members:   'إدارة الأعضاء',
   super:     'السوبر أدمن',
 };
 
@@ -61,7 +63,7 @@ function NasabShell({ currentTenant, setCurrentTenant }: { currentTenant: Tenant
   const { role } = useAccessState();
   // a page the current role or plan cannot see falls back to the dashboard
   const blocked = (tab: string) =>
-    (tab === 'admin' && role === 'member') || (tab === 'super' && role !== 'super') || !isTabEnabled(currentTenant, tab);
+    ((tab === 'admin' || tab === 'members') && role === 'member') || (tab === 'super' && role !== 'super') || !isTabEnabled(currentTenant, tab);
   const activeTab = blocked(tabState) ? 'home' : tabState;
   const [drawerOpen,      setDrawerOpen]       = useState(false);
   const [isMobile,        setIsMobile]         = useState(false);
@@ -122,6 +124,7 @@ function NasabShell({ currentTenant, setCurrentTenant }: { currentTenant: Tenant
     if (activeTab === 'flows')     return <UserFlows />;
     if (activeTab === 'profile')   return <MemberProfile onTabChange={setActiveTab} />;
     if (activeTab === 'admin')     return <AdminPanel />;
+    if (activeTab === 'members')   return <MembersManager />;
     if (activeTab === 'super')     return <SuperAdmin />;
     return null;
   };

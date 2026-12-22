@@ -23,6 +23,7 @@ const tabTitles: Record<string, { ar: string; icon: string }> = {
   haraj:     { ar: 'حراج العائلة',        icon: '🏺' },
   flows:     { ar: 'مسارات المستخدم',     icon: '🔄' },
   profile:   { ar: 'صفحتي',               icon: '👤' },
+  members:   { ar: 'إدارة الأعضاء',       icon: '👥' },
   admin:     { ar: 'إدارة العائلة',       icon: '👑' },
   super:     { ar: 'السوبر أدمن',         icon: '🛡️' },
 };

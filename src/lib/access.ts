@@ -44,14 +44,22 @@ export const GROUP_LABEL: Record<FeatureDef['group'], string> = {
 interface Flag { allowed: boolean; enabled: boolean }
 export interface FeatureRequest { id: string; tenantId: string; feature: string; by: string }
 
+export type MemberRole = 'member' | 'chronicler' | 'admin';
+export type MemberStatus = 'active' | 'suspended';
+export const MEMBER_ROLE_LABEL: Record<MemberRole, string> = { member: 'عضو', chronicler: 'مؤرّخ', admin: 'مدير' };
+export interface Invite { id: string; tenantId: string; name: string; phone: string }
+
 interface AccessState {
   role: Role;
+  /** per family, per member id: role / status overrides set by the admin */
+  members: Record<string, Record<string, { role?: MemberRole; status?: MemberStatus }>>;
+  invites: Invite[];
   /** only overrides are stored; defaults come from the tenant's plan */
   flags: Record<string, Record<string, Partial<Flag>>>;
   requests: FeatureRequest[];
 }
 
-const DEFAULT_STATE: AccessState = { role: 'member', flags: {}, requests: [] };
+const DEFAULT_STATE: AccessState = { role: 'member', members: {}, invites: [], flags: {}, requests: [] };
 const KEY = 'nasab-access-v1';
 
 let state: AccessState = DEFAULT_STATE;
@@ -114,5 +122,14 @@ export const addRequest = (tenantId: string, feature: string, by: string) => {
   return true;
 };
 export const dismissRequest = (id: string) => commit({ ...state, requests: state.requests.filter(r => r.id !== id) });
+
+function patchMember(tenantId: string, id: string, p: { role?: MemberRole; status?: MemberStatus }) {
+  commit({ ...state, members: { ...state.members, [tenantId]: { ...state.members[tenantId], [id]: { ...state.members[tenantId]?.[id], ...p } } } });
+}
+export const setMemberRole = (tenantId: string, id: string, role: MemberRole) => patchMember(tenantId, id, { role });
+export const setMemberStatus = (tenantId: string, id: string, status: MemberStatus) => patchMember(tenantId, id, { status });
+export const addInvite = (tenantId: string, name: string, phone: string) =>
+  commit({ ...state, invites: [...state.invites, { id: `inv-${Date.now()}`, tenantId, name, phone }] });
+export const removeInvite = (id: string) => commit({ ...state, invites: state.invites.filter(i => i.id !== id) });
 
 export const allTenants = tenants;

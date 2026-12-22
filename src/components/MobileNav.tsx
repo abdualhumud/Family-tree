@@ -30,6 +30,7 @@ const moreItems = [
   { id: 'flows',     icon: '🔄', label: 'المسارات' },
   { id: 'profile',   icon: '👤', label: 'صفحتي' },
   { id: 'admin',     icon: '👑', label: 'إدارة العائلة' },
+  { id: 'members',     icon: '👥', label: 'الأعضاء' },
   { id: 'super',     icon: '🛡️', label: 'السوبر أدمن' },
 ];
 
@@ -37,7 +38,7 @@ export default function MobileNav({ activeTab, onTabChange, primaryColor, primar
   const [moreOpen, setMoreOpen] = useState(false);
   const tenant = useTenant();
   const { role } = useAccessState();
-  const roleOk = (id: string) => (id === 'admin' ? role !== 'member' : id === 'super' ? role === 'super' : true);
+  const roleOk = (id: string) => (id === 'admin' || id === 'members' ? role !== 'member' : id === 'super' ? role === 'super' : true);
   const mainItems = navItems.filter(i => isTabEnabled(tenant, i.id));
   const extraItems = moreItems.filter(i => isTabEnabled(tenant, i.id) && roleOk(i.id));
   const moreActive = extraItems.some(m => m.id === activeTab);

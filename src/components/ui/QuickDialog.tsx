@@ -23,7 +23,8 @@ interface QuickDialogProps {
   description?: string;
   fields: QuickField[];
   submitLabel?: string;
-  onSubmit: (values: Record<string, string | boolean>) => void;
+  /** return a message to keep the dialog open and show it as an error */
+  onSubmit: (values: Record<string, string | boolean>) => void | string;
   onClose: () => void;
 }
 
@@ -51,8 +52,9 @@ export function QuickDialog({ open, title, description, fields, submitLabel = '�
     e.preventDefault();
     const missing = fields.find(f => f.required && !String(values[f.key] ?? '').trim());
     if (missing) { setError(`الحقل «${missing.label}» مطلوب`); return; }
+    const err = onSubmit(values);
+    if (typeof err === 'string') { setError(err); return; }
     setError('');
-    onSubmit(values);
     setValues(initial());
   };
 
@@ -61,7 +63,7 @@ export function QuickDialog({ open, title, description, fields, submitLabel = '�
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.78)', zIndex: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
       <form onSubmit={submit} onClick={e => e.stopPropagation()} className="glass-card"
         style={{ width: 'min(480px, 100%)', maxHeight: '90vh', overflowY: 'auto', padding: '24px', direction: 'rtl' }}>
-        <div style={{ fontSize: '17px', fontWeight: 800, color: '#C9A84C', fontFamily: 'Tajawal, sans-serif', marginBottom: '4px' }}>{title}</div>
+        <div style={{ fontSize: '17px', fontWeight: 800, color: 'var(--nasab-gold)', fontFamily: 'Tajawal, sans-serif', marginBottom: '4px' }}>{title}</div>
         {description && <div style={{ fontSize: '12px', color: '#9A928A', marginBottom: '16px', lineHeight: 1.7 }}>{description}</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: description ? 0 : '14px' }}>
           {fields.map(f => (

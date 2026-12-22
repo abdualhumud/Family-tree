@@ -94,6 +94,7 @@ All navigation is a single-page tab router. Active tab stored in `useState<strin
 | `flows` | UserFlows | Demo onboarding journeys |
 | `profile` | MemberProfile | All roles — my page, feature list, request-a-feature |
 | `admin` | AdminPanel | admin + super — feature switches, member requests, join approvals |
+| `members` | MembersManager | admin + super — search/filter, role, suspend, invite (05xxxxxxxx), CSV export; last active admin is protected |
 | `super` | SuperAdmin | super only — features × families matrix (plan limits) |
 
 **Pattern for adding a new tab:**

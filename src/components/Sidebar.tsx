@@ -23,6 +23,7 @@ const navItems = [
   { id: 'flows',     icon: '🔄', label: 'المسارات',       sublabel: 'User Journeys' },
   { id: 'profile',   icon: '👤', label: 'صفحتي',          sublabel: 'My Page' },
   { id: 'admin',     icon: '👑', label: 'إدارة العائلة',  sublabel: 'Family Admin' },
+  { id: 'members',     icon: '👥', label: 'الأعضاء',  sublabel: 'Members' },
   { id: 'super',     icon: '🛡️', label: 'السوبر أدمن',    sublabel: 'Super Admin' },
 ];
 
@@ -30,7 +31,7 @@ export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const tenant = useTenant();
   const { role } = useAccessState();
-  const roleOk = (id: string) => (id === 'admin' ? role !== 'member' : id === 'super' ? role === 'super' : true);
+  const roleOk = (id: string) => (id === 'admin' || id === 'members' ? role !== 'member' : id === 'super' ? role === 'super' : true);
 
   return (
     <aside
