@@ -40,7 +40,7 @@ nasab/
 │   │   ├── layout.tsx        ← RTL, Arabic fonts, global CSS
 │   │   └── globals.css       ← NASAB design system CSS variables + utilities
 │   ├── components/
-│   │   ├── Sidebar.tsx       ← Desktop nav (collapsible, 11 items)
+│   │   ├── Sidebar.tsx       ← Desktop nav (collapsible, 11 modules + role pages by role)
 │   │   ├── TopBar.tsx        ← Desktop header
 │   │   ├── MobileNav.tsx     ← Mobile bottom bar (5 tabs + "المزيد" sheet with the rest)
 │   │   ├── MobileHeader.tsx  ← Mobile top bar
@@ -57,12 +57,15 @@ nasab/
 │   │   ├── NasabAI.tsx       ← Oracle, Pulse, Biographer, Al-Sabah Digest
 │   │   ├── FamilyHaraj.tsx   ← Live auctions + 6-step deal flow
 │   │   ├── UserFlows.tsx     ← 3 complete onboarding journeys (demo)
+│   │   ├── MemberProfile.tsx / AdminPanel.tsx / MembersManager.tsx / SuperAdmin.tsx ← role pages
+│   │   ├── ui/Toggle.tsx ← accessible switch
 │   │   └── ui/QuickDialog.tsx← Shared portal dialog + useToast (add/settings actions)
 │   └── lib/
 │       ├── tenants.ts        ← MASTER: Tenant registry, TenantTheme interface, CSS injector (+ contrast helper)
 │       ├── tenant-context.tsx← useTenant(), isTabEnabled(), familyShortName()
 │       ├── data.ts           ← Shared mock data
 │       ├── moyasar.ts        ← Payment gateway client + subscription plans
+│       ├── access.ts         ← Demo roles + per-family feature flags + member overrides (localStorage)
 │       ├── rbac.ts           ← Permission matrix + tenant provisioning
 │       └── auth/index.ts     ← OTP, Nafath, JWT session helpers
 ├── prisma/schema.prisma      ← Full DB schema (Tenant, User, Subscription, MoyasarTransaction, etc.)
@@ -156,9 +159,10 @@ All navigation is a single-page tab router. Active tab stored in `useState<strin
 
 1. `npx tsc --noEmit` and `npx eslint .` → both clean.
 2. `npm run build && npx next start -p 3000` (kill any stale `next-server` first — an old process on :3000 silently serves the previous build).
-3. Click through all 11 tabs on desktop (1440×900) and phone (390×844): no horizontal overflow, no console errors.
+3. Click through all tabs (11 modules, plus profile/admin/members/super under each role) on desktop (1440×900) and phone (390×844): no horizontal overflow, no console errors.
 4. Walk the 3 flows in `UserFlows` (onboarding incl. invalid phone/OTP, event lifecycle, business deal incl. disabled buttons).
-5. Switch all 4 families: accent colour changes, module gating works (العثمان → Ecosystem shows Jobs only; الريّس → no Mentorship).
+5. Roles: member sees no admin/members/super; admin sees admin+members; super sees all. Admin switch off → module disappears; super switch off → admin cannot re-enable; member "اطلب" → request appears for admin.
+5b. Switch all 4 families: accent colour changes, module gating works (العثمان → Ecosystem shows Jobs only; الريّس → no Mentorship).
 6. Every action button gives feedback (dialog/toast/download) — no dead buttons.
 
 Known limits: sandbox may block `abdualhumud.github.io` (allow the host in the environment to verify the live site); mock data (member names, news) is still Al-Ameen-specific.
@@ -216,7 +220,7 @@ git worktree add /tmp/ghp origin/gh-pages --detach
 cd /tmp/ghp && git rm -rq . && cp -a <repo>/out/. . && git add -A && git commit -m "deploy: ..." && git push origin HEAD:gh-pages
 git worktree remove --force /tmp/ghp
 ```
-Latest deploy: `f6608f2` (white-label theming, feature gating, responsive mobile, working actions). Verified live: desktop + mobile load, no console errors, tenant accent and feature gating work.
+Latest deploy: see `git log origin/gh-pages` (Dec 2026: roles, feature switches and members management on top of `f6608f2`). Verified live: desktop + mobile load, no console errors, tenant accent and feature gating work.
 
 ### Deploy command (original manual redeploy — Windows)
 ```bash
