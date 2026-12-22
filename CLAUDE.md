@@ -92,6 +92,9 @@ All navigation is a single-page tab router. Active tab stored in `useState<strin
 | `ai` | NasabAI | 4 sub-tabs |
 | `haraj` | FamilyHaraj | Live auction timers |
 | `flows` | UserFlows | Demo onboarding journeys |
+| `profile` | MemberProfile | All roles — my page, feature list, request-a-feature |
+| `admin` | AdminPanel | admin + super — feature switches, member requests, join approvals |
+| `super` | SuperAdmin | super only — features × families matrix (plan limits) |
 
 **Pattern for adding a new tab:**
 1. Add to `PAGE_TITLES` record in `page.tsx` (also drives `document.title`) and to `tabTitles` in `TopBar.tsx` and `MobileHeader.tsx`
@@ -133,6 +136,8 @@ All navigation is a single-page tab router. Active tab stored in `useState<strin
 ---
 
 ## Platform Conventions (added Dec 2026)
+
+- **Roles & feature switches:** `src/lib/access.ts` (localStorage store via `useSyncExternalStore`). Roles `member | admin | super`, switched from the demo bar. Per family & feature: `allowed` (super admin = plan) and `enabled` (family admin); live = both. `applyFlags()` in `NasabPlatform` gives the whole app an effective tenant, so `isTabEnabled`/`features` gating needs no changes. Admin/super panels read the raw tenant via `allTenants`. Restricted tabs fall back to `home` (`blocked()` in page.tsx). Demo-only: real enforcement belongs on the server (`rbac.ts`).
 
 - **White-label theming:** `injectTenantCSS` also sets `--nasab-gold`, `--nasab-gold-rgb`, `--nasab-gold-light/-deep/-glow` from the tenant. Never hard-code `#C9A84C` / `rgba(201,168,76,x)` — use `var(--nasab-gold)` and `rgba(var(--nasab-gold-rgb), x)`. Accent colour is auto-lightened for contrast (`ensureContrast`).
 - **Tenant context:** `useTenant()` / `isTabEnabled()` in `src/lib/tenant-context.tsx`. Sidebar, MobileNav and EcosystemHub hide modules not in the tenant's `features`.
