@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useAccessState } from '@/lib/access';
 import { useTenant, isTabEnabled, familyShortName } from '@/lib/tenant-context';
 
 interface SidebarProps {
@@ -20,11 +21,16 @@ const navItems = [
   { id: 'ai',        icon: '🤖', label: 'NASAB AI',       sublabel: 'Family Intelligence' },
   { id: 'haraj',     icon: '🏺', label: 'الحراج',         sublabel: 'Family Auctions' },
   { id: 'flows',     icon: '🔄', label: 'المسارات',       sublabel: 'User Journeys' },
+  { id: 'profile',   icon: '👤', label: 'صفحتي',          sublabel: 'My Page' },
+  { id: 'admin',     icon: '👑', label: 'إدارة العائلة',  sublabel: 'Family Admin' },
+  { id: 'super',     icon: '🛡️', label: 'السوبر أدمن',    sublabel: 'Super Admin' },
 ];
 
 export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const tenant = useTenant();
+  const { role } = useAccessState();
+  const roleOk = (id: string) => (id === 'admin' ? role !== 'member' : id === 'super' ? role === 'super' : true);
 
   return (
     <aside
@@ -72,7 +78,7 @@ export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
 
       {/* NAV ITEMS */}
       <nav style={{ flex: 1, padding: '16px 0' }}>
-        {navItems.filter(item => isTabEnabled(tenant, item.id)).map((item) => {
+        {navItems.filter(item => isTabEnabled(tenant, item.id) && roleOk(item.id)).map((item) => {
           const isActive = activeTab === item.id;
           return (
             <button

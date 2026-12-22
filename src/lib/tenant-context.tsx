@@ -21,6 +21,8 @@ export function isTabEnabled(t: Tenant, tab: string): boolean {
     case 'heritage':  return f.heritage;
     case 'alerts':    return f.alerts;
     case 'ecosystem': return f.marketplace || f.mentorship || f.investment || f.jobboard;
-    default:          return true; // home, ai, haraj, flows
+    case 'ai':        return f.ai !== false;
+    case 'haraj':     return f.haraj !== false;
+    default:          return true; // home, profile, admin, super, flows
   }
 }

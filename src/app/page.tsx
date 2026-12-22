@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 
 /* ── Desktop Components ─── */
 import Sidebar from '@/components/Sidebar';
@@ -24,9 +24,13 @@ import EcosystemHub from '@/components/EcosystemHub';
 import NasabAI from '@/components/NasabAI';
 import FamilyHaraj from '@/components/FamilyHaraj';
 import UserFlows from '@/components/UserFlows';
+import MemberProfile from '@/components/MemberProfile';
+import AdminPanel from '@/components/AdminPanel';
+import SuperAdmin from '@/components/SuperAdmin';
 
 /* ── Tenant System ──────── */
 import { TenantContext, isTabEnabled } from '@/lib/tenant-context';
+import { useAccessState, applyFlags, setRole, ROLE_INFO, type Role } from '@/lib/access';
 import { getTenant, injectTenantCSS, tenants as TENANTS, type Tenant } from '@/lib/tenants';
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -44,13 +48,21 @@ const PAGE_TITLES: Record<string, string> = {
   ai:        'NASAB AI',
   haraj:     'حراج العائلة',
   flows:     'مسارات المستخدم',
+  profile:   'صفحتي',
+  admin:     'إدارة العائلة',
+  super:     'السوبر أدمن',
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────
    MAIN SHELL
 ───────────────────────────────────────────────────────────────────────────── */
 function NasabShell({ currentTenant, setCurrentTenant }: { currentTenant: Tenant; setCurrentTenant: (t: Tenant) => void }) {
-  const [activeTab,       setActiveTabRaw]    = useState('home');
+  const [tabState,       setActiveTabRaw]    = useState('home');
+  const { role } = useAccessState();
+  // a page the current role or plan cannot see falls back to the dashboard
+  const blocked = (tab: string) =>
+    (tab === 'admin' && role === 'member') || (tab === 'super' && role !== 'super') || !isTabEnabled(currentTenant, tab);
+  const activeTab = blocked(tabState) ? 'home' : tabState;
   const [drawerOpen,      setDrawerOpen]       = useState(false);
   const [isMobile,        setIsMobile]         = useState(false);
   const [showDemoBar,     setShowDemoBar]       = useState(true);
@@ -108,6 +120,9 @@ function NasabShell({ currentTenant, setCurrentTenant }: { currentTenant: Tenant
     if (activeTab === 'ai')        return <NasabAI />;
     if (activeTab === 'haraj')     return <FamilyHaraj />;
     if (activeTab === 'flows')     return <UserFlows />;
+    if (activeTab === 'profile')   return <MemberProfile onTabChange={setActiveTab} />;
+    if (activeTab === 'admin')     return <AdminPanel />;
+    if (activeTab === 'super')     return <SuperAdmin />;
     return null;
   };
 
@@ -160,6 +175,20 @@ function NasabShell({ currentTenant, setCurrentTenant }: { currentTenant: Tenant
             >
               {currentTenant.id === tenant.id && '● '}{tenant.nameAr}
             </button>
+          ))}
+        </div>
+
+        {/* Role switcher (demo) */}
+        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexShrink: 0 }}>
+          <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', whiteSpace: 'nowrap' }}>الدور:</span>
+          {(Object.keys(ROLE_INFO) as Role[]).map(r => (
+            <button key={r} onClick={() => setRole(r)} aria-pressed={role === r} style={{
+              padding: '4px 12px', borderRadius: '999px', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap',
+              fontFamily: "'Tajawal', sans-serif", fontWeight: role === r ? 800 : 500,
+              border: `1px solid ${role === r ? '#fff' : 'rgba(255,255,255,0.1)'}`,
+              background: role === r ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.04)',
+              color: role === r ? '#fff' : 'rgba(255,255,255,0.45)',
+            }}>{ROLE_INFO[r].icon} {ROLE_INFO[r].label}</button>
           ))}
         </div>
 
@@ -327,7 +356,10 @@ function NasabShell({ currentTenant, setCurrentTenant }: { currentTenant: Tenant
 }
 
 export default function NasabPlatform() {
-  const [tenant, setTenant] = useState<Tenant>(() => getTenant('al-ameen'));
+  const [baseTenant, setTenant] = useState<Tenant>(() => getTenant('al-ameen'));
+  const access = useAccessState();
+  // members see the family's features after super-admin plan limits and admin switches
+  const tenant = useMemo(() => applyFlags(baseTenant, access), [baseTenant, access]);
   return (
     <TenantContext.Provider value={tenant}>
       <NasabShell currentTenant={tenant} setCurrentTenant={setTenant} />

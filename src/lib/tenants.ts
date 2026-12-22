@@ -49,6 +49,8 @@ export interface Tenant {
     mentorship:   boolean;
     investment:   boolean;
     jobboard:     boolean;
+    ai?:          boolean;
+    haraj?:       boolean;
   };
   customDomain?:  string;
   anthem?:        string;           // Family motto / anthem text

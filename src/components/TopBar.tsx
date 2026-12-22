@@ -20,6 +20,9 @@ const tabTitles: Record<string, { ar: string; en: string; icon: string }> = {
   ai:        { ar: 'نسب AI',                 en: 'Family Intelligence',  icon: '🤖' },
   haraj:     { ar: 'حراج العائلة',           en: 'Family Auctions',      icon: '🏺' },
   flows:     { ar: 'مسارات المستخدم',        en: 'User Journeys',        icon: '🔄' },
+  profile:   { ar: 'صفحتي',                  en: 'My Page',              icon: '👤' },
+  admin:     { ar: 'إدارة العائلة',          en: 'Family Admin',         icon: '👑' },
+  super:     { ar: 'لوحة السوبر أدمن',       en: 'Super Admin',          icon: '🛡️' },
 };
 
 export default function TopBar({ activeTab, onTabChange }: TopBarProps) {
